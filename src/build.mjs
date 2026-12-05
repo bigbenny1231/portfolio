@@ -183,13 +183,36 @@ function archDiagram(p) {
   return `<div class="arch" style="--n:${n}" role="img" aria-label="${esc(p.name)} architecture: ${esc(p.arch.map(([t, items]) => `${t} (${items.join(', ')})`).join(', then '))}">${p.arch.map(([t, items], i) => `<div class="arch-node" style="--i:${i}"><span class="arch-i">${String(i + 1).padStart(2, '0')}</span><b>${esc(t)}</b>${items.map(x => `<span>${esc(x)}</span>`).join('')}</div>${i < n - 1 ? '<div class="arch-link" aria-hidden="true"><i></i></div>' : ''}`).join('')}</div>`;
 }
 
+
+function recogPills(p, linked = false) {
+  const rec = p.recognition;
+  const status = `<span class="pill ${p.status.tone}">${esc(p.status.label)}</span>`;
+  let pick = '';
+  if (rec) {
+    const badge = esc(rec.badge);
+    pick = linked
+      ? `<a class="pill rec" href="${esc(rec.href)}" target="_blank" rel="noopener">${badge}</a>`
+      : `<span class="pill rec">${badge}</span>`;
+  }
+  return `<div class="pills">${status}${pick}</div>`;
+}
+function recogBlock(p) {
+  const r = p.recognition;
+  if (!r) return '';
+  return `<aside class="recog" cite="${esc(r.href)}">
+<p class="recog-lead">${esc(r.lead).replace(esc('NEAR Hunt'), `<a href="${esc(r.href)}" target="_blank" rel="noopener">NEAR Hunt</a>`)}</p>
+<blockquote><p>${esc(r.quote)}</p><footer>— <cite>${esc(r.attr)}</cite>, shared by <a href="${esc(r.sharedHref)}" target="_blank" rel="noopener">${esc(r.shared)}</a></footer></blockquote>
+<p class="fine">${esc(r.note)}</p>
+</aside>`;
+}
+
 // ---- card ----
 function card(p, rel, feature = false) {
   const m = man[p.slug];
   const d = pic(m.card, feature ? '(min-width:820px) 720px, 80vw' : '(min-width:820px) 480px, 80vw', p.cardAlt || `${p.name} on desktop`).html(rel);
   const ph = pic(m.phone, '140px', `${p.name} on a phone`).html(rel);
   return `<a class="card rv${feature ? ' card-feature' : ''}" href="${rel}work/${p.slug}/" data-cats="${p.cats.join(' ')}" style="--accent:${p.accent}">
-<div class="card-media"><div class="browser"><div class="bar3"><i></i><i></i><i></i></div>${d}</div><div class="phone">${ph}</div><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div>
+<div class="card-media"><div class="browser"><div class="bar3"><i></i><i></i><i></i></div>${d}</div><div class="phone">${ph}</div>${recogPills(p)}</div>
 <div class="card-body"><h3>${esc(p.name)}</h3><p class="plain">${esc(p.card)}</p>
 ${feature ? `<p class="card-extra">Powered by its own engine: 55 contracts on Monad mainnet, 92 test files and a team of 9 AI security agents.</p>` : ''}
 <div class="tags">${p.stack.slice(0, feature ? 6 : 4).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
@@ -345,9 +368,10 @@ function caseStudy(p, i) {
 <main id="main" style="--accent:${p.accent};--accent-t:${mixWhite(p.accent, 0.3)}">
 <section class="cs-hero"><div class="hero-glow" aria-hidden="true" style="background:radial-gradient(600px 360px at 75% 20%,color-mix(in srgb,${p.accent} 30%,transparent),transparent 70%)"></div><div class="wrap">
 <p class="crumbs"><a href="${rel}#work">← All work</a> <span aria-hidden="true">/</span> ${esc(p.cats.map(c => categories.find(x => x.id === c).short).join(' · '))}</p>
-<span class="pill ${p.status.tone}">${esc(p.status.label)}</span>
+${recogPills(p, true)}
 <h1 class="cs-title">${esc(p.name)}</h1>
 <p class="lede">${esc(p.tagline)}</p>
+${recogBlock(p)}
 <div class="wwho"><div><span class="k">What it is</span><p>${esc(p.what)}</p></div><div><span class="k">Who it’s for</span><p>${esc(p.who)}</p></div></div>
 <div class="cta-row"><a class="btn btn-primary" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.ctaLabel || 'Try it live')} ${icon.arrow}</a>${p.x ? `<a class="btn btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>` : ''}${p.repo ? `<a class="btn btn-ghost" href="${p.repo}" target="_blank" rel="noopener">${icon.gh} Code</a>` : ''}</div>
 <dl class="facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>

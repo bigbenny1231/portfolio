@@ -171,7 +171,7 @@ const baseProjects = [
       'Cross-chain payouts: NEAR’s MPC network signs payouts for Base, Monad and Solana test networks through Chain Signatures, and a hosted keeper relays them every 20 minutes.',
       'A guardrailed agent wallet: on the live contract, a prompt-injected agent is refused by the wallet wrapper and again by the contract itself, backed by a seven-attack suite.',
       'A three-minute guest run, wallet-free: the browser creates a testnet account and walks a real vault through its whole life, with an explorer link for every step.',
-      'A Will NFT for the primary heir, an estate DAO proposal, a guardian pause and a one-page explainer for estate attorneys. The live contract (dmw-26a506.testnet) is locked and comes from a reproducible build anyone can match.',
+      'A Will NFT for the primary heir, an estate DAO proposal, a guardian pause and a one-page explainer for estate attorneys. The live contract (dmw-26a506.testnet) is locked and comes from a reproducible build anyone can match. SPEC, DESIGN and SECURITY docs are published with the code.',
     ],
     standout: [
       ['Four networks, one estate', 'Heirs paid on NEAR, plus payouts signed by NEAR’s MPC network for Base, Monad and Solana test networks.'],
@@ -186,9 +186,19 @@ const baseProjects = [
     ],
     next: 'On the roadmap: push notices to the paired phone, stablecoin and Bitcoin payouts, trust-owned vaults, Shade Agent attestation and mainnet.',
     stack: ['Rust (NEAR)', 'Chain Signatures', 'TypeScript', 'PWA', 'GitHub Actions keeper', 'Anthropic / OpenAI / NEAR AI'],
-    facts: [['Networks', 'NEAR + 3 test networks'], ['Built', 'Nov 1–14, 2026'], ['Tracks', 'Security, NFTs, Open'], ['Licence', 'MIT, open source']],
+    facts: [['Networks', 'NEAR + 3 test networks'], ['Built', 'Nov 1–14, 2026'], ['Tracks', 'Security, NFTs, Open'], ['NEAR Hunt', 'Pick · Autonomous Business']],
     shot: 'lastword', video: 'lastword', cardCta: 'Try the guest run',
-    extraLinks: [['Live dashboard', 'https://lastwordvault-app.vercel.app']],
+    extraLinks: [['Live dashboard', 'https://lastwordvault-app.vercel.app'], ['NEAR Hunt Picks', 'https://nearhunt.xyz/picks']],
+    recognition: {
+      badge: 'NEAR Hunt Pick · Autonomous Business',
+      lead: 'Selected as one of 156 standout builds from the NEAR hackathon by NEAR Hunt, in the Autonomous Business category.',
+      quote: 'Deepest multi-primitive NEAR integration in the batch.',
+      attr: "NEAR Hunt's reviewer",
+      href: 'https://nearhunt.xyz/picks',
+      shared: '@AvbNear',
+      sharedHref: 'https://x.com/AvbNear',
+      note: "NEAR Hunt's picks, not the official hackathon results.",
+    },
   },
   {
     slug: 'driven-grow', name: 'Driven Grow', accent: '#facc15',
@@ -337,7 +347,7 @@ const extras = {
     outcome: ['Live demo, plus a deployment on QoreChain testnet (chain 9800)', '342 tests across contracts, simulator, scripts and app', 'Open source under MIT', 'Submitted to the QoreChain hackathon (Build Before Q-Day)'],
   },
   lastword: {
-    card: 'An estate vault for people and their AI agents: heirs paid across four networks, agent spending switched off.',
+    card: 'An estate vault for people and their AI agents: heirs paid across four networks, agent spending switched off. A NEAR Hunt Pick in Autonomous Business.',
     what: 'An on-chain estate vault that sits alongside your will: when your heartbeat stops, your heirs are paid and your AI agent’s spending key is deleted.',
     who: 'Crypto holders and teams running AI agents with wallets.',
     role: 'End-to-end ownership: NEAR contract, keeper, guardrailed agent wallet, dashboard and installable web app.',
@@ -347,7 +357,7 @@ const extras = {
       ['Locked, with a safety valve', 'The contract is locked after deploy, and a guardian pause gives owners extra breathing room around the deadline.'],
       ['A three-minute guest run', 'Anyone can walk a real vault through its whole life in the browser, wallet-free.'],
     ],
-    outcome: ['Contract v3 deployed and locked on NEAR testnet, Nov 14, 2026', 'Named to multiple community top-150 project lists from the NEAR hackathon', 'Hosted keeper settles due vaults every 20 minutes', 'Seven-attack suite: six stopped outright, one held to the daily cap', 'Eight documented security reviews; open source under MIT'],
+    outcome: ['Contract v3 deployed and locked on NEAR testnet, Nov 14, 2026', 'NEAR Hunt Pick in Autonomous Business, one of 156 standout builds from the NEAR hackathon', 'Hosted keeper settles due vaults every 20 minutes', 'Seven-attack suite: six stopped outright, one held to the daily cap', 'Eight documented security reviews; open source under MIT. SPEC, DESIGN and SECURITY docs are published with the code'],
   },
   'driven-grow': {
     card: 'A staff app and a hardware inventory app for a working lab in Frederic, Michigan.',
