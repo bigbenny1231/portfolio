@@ -33,7 +33,7 @@
   "gallery": [
    [
     "shots/apex-arch.png",
-    "Monorepo at a glance (figures from the README)",
+    "Monorepo at a glance (counted Dec 5, 2026)",
     "d"
    ],
    [
@@ -170,7 +170,7 @@
   "gallery": [
    [
     "shots/drivengrow-desktop.png",
-    "Invite-only sign-in (the app itself is private)",
+    "The live inventory edition: invite-only sign-in (the app itself is private)",
     "d"
    ],
    [
@@ -202,7 +202,7 @@
    ],
    [
     "shots/extra/civicard-method.png",
-    "Method: every fact traced to an official source",
+    "Method: how every fact is sourced and archived",
     "d"
    ]
   ]

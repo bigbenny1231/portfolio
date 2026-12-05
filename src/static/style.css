@@ -463,7 +463,7 @@ footer .wrap>div{display:flex;align-items:center;gap:10px}
 .wwho{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 26px;max-width:880px}
 @media(min-width:720px){.wwho{grid-template-columns:1fr 1fr}}
 .wwho>div{background:rgba(18,18,26,.85);padding:16px 18px}
-.wwho .k{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent,var(--ember))}
+.wwho .k{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent-t,var(--accent,var(--ember)))}
 .wwho p{margin:6px 0 0;color:#e2dfe8;font-size:16px;line-height:1.5}
 .facts dt{font-size:12px}
 .showcase{margin-top:36px}
