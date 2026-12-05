@@ -114,8 +114,14 @@
   });
   // offer buttons preselect the brief
   const need = document.querySelector('#brief select[name="need"]');
-  const pre = new URLSearchParams(location.search).get('offer');
+  const qs = new URLSearchParams(location.search);
+  const pre = qs.get('offer');
   if (need && pre) { const opt = need.querySelector(`option[data-offer="${CSS.escape(pre)}"]`); if (opt) need.value = opt.value; }
+  if (need && !pre && qs.get('need')) { const opt = [...need.options].find(o => o.value === qs.get('need')); if (opt) need.value = opt.value; }
+  const whenSel = document.querySelector('#brief select[name="when"]');
+  if (whenSel && qs.get('when')) { const opt = [...whenSel.options].find(o => o.value === qs.get('when')); if (opt) whenSel.value = opt.value; }
+  const ideaBox = document.querySelector('#brief textarea[name="idea"]');
+  if (ideaBox && qs.get('idea') && !ideaBox.value) ideaBox.value = qs.get('idea').slice(0, 300) + ' ';
   document.querySelectorAll('a[data-offer]').forEach(a => a.addEventListener('click', () => {
     if (!need) return;
     const opt = need.querySelector(`option[data-offer="${a.dataset.offer}"]`); if (opt) need.value = opt.value;
@@ -211,4 +217,98 @@
     }));
   }
 
+
+  // ---- live tour (hero phone) ----
+  const tourEl = document.querySelector('.tour');
+  if (tourEl) {
+    const scrs = [...tourEl.querySelectorAll('.scr')], capsE = [...tourEl.querySelectorAll('.tcap')], segs = [...tourEl.querySelectorAll('.seg')];
+    const dev = tourEl.querySelector('.dev'), pp = tourEl.querySelector('.tour-pp'), n = scrs.length;
+    let i = 0, userPaused = false, hover = false, visible = true, started = false;
+    const load = k => { const im = scrs[(k + n) % n]; if (im && !im.getAttribute('src') && im.dataset.src) { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; } };
+    const sync = () => tourEl.classList.toggle('paused', userPaused || hover || !visible || document.hidden);
+    const show = (k) => {
+      k = (k + n) % n; if (k === i) return; const prev = i; i = k; load(i); load(i + 1);
+      scrs.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('out', j === prev); });
+      capsE.forEach((c, j) => { const on = j === i; c.classList.toggle('on', on); c.inert = !on; if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true'); });
+      segs.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('done', j < i); s.setAttribute('aria-pressed', String(j === i)); });
+      const acc = segs[i].style.getPropertyValue('--acc'); dev.style.setProperty('--acc', acc); tourEl.style.setProperty('--glow', acc);
+      if (!reduce) { dev.classList.remove('flip'); void dev.offsetWidth; dev.classList.add('flip'); }
+    };
+    tourEl.style.setProperty('--glow', segs[0].style.getPropertyValue('--acc'));
+    segs.forEach((s, j) => {
+      s.addEventListener('click', () => show(j));
+      s.addEventListener('animationend', () => { if (s.classList.contains('on') && tourEl.classList.contains('playing')) show(i + 1); });
+      s.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(i + (e.key === 'ArrowRight' ? 1 : -1)); segs[i].focus(); } });
+    });
+    pp.addEventListener('click', () => { userPaused = !userPaused; pp.setAttribute('aria-pressed', String(userPaused)); pp.setAttribute('aria-label', userPaused ? 'Play the tour' : 'Pause the tour'); if (!tourEl.classList.contains('playing')) { tourEl.classList.add('playing'); } sync(); });
+    if (reduce) { userPaused = true; pp.setAttribute('aria-pressed', 'true'); pp.setAttribute('aria-label', 'Play the tour'); }
+    let x0 = null;
+    tourEl.querySelector('.dev-wrap').addEventListener('pointerdown', e => { x0 = e.clientX; });
+    tourEl.querySelector('.dev-wrap').addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 36) show(i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) { tourEl.addEventListener('pointerenter', () => { hover = true; sync(); }); tourEl.addEventListener('pointerleave', () => { hover = false; sync(); }); }
+    tourEl.addEventListener('focusin', () => { hover = true; sync(); }); tourEl.addEventListener('focusout', () => { hover = false; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(tourEl);
+    document.addEventListener('visibilitychange', sync);
+    const start = () => { if (started) return; started = true; load(1); if (!reduce) tourEl.classList.add('playing'); sync(); };
+    if (document.readyState === 'complete') setTimeout(start, 700); else addEventListener('load', () => setTimeout(start, 700), { once: true });
+  }
+
+  // ---- sentence builder ----
+  const sb = document.querySelector('.sb'), sbData = document.getElementById('sb-data');
+  if (sb && sbData) {
+    const D = JSON.parse(sbData.textContent);
+    const slots = { w: D.what, f: D.for, t: D.when };
+    const st = { w: 'app', f: 'biz', t: 'month' };
+    const tray = document.getElementById('sb-tray'), live = document.getElementById('sb-live');
+    const toks = [...sb.querySelectorAll('.tok')];
+    const $ = id => document.getElementById(id);
+    let openSlot = null;
+    const labelOf = (slot) => slots[slot].find(x => x[0] === st[slot])[1];
+    const close = (focusTok) => { if (!openSlot) return; const t = toks.find(x => x.dataset.slot === openSlot); t.setAttribute('aria-expanded', 'false'); tray.hidden = true; tray.innerHTML = ''; openSlot = null; if (focusTok) t.focus(); };
+    const open = (slot) => {
+      if (openSlot === slot) return close(true);
+      close(false); openSlot = slot;
+      const t = toks.find(x => x.dataset.slot === slot); t.setAttribute('aria-expanded', 'true');
+      tray.setAttribute('aria-label', { w: 'What do you need?', f: 'Who is it for?', t: 'When?' }[slot]);
+      tray.innerHTML = slots[slot].map(([id, label]) => `<button type="button" data-v="${id}" aria-pressed="${id === st[slot]}">${label}</button>`).join('');
+      tray.hidden = false;
+      (tray.querySelector('[aria-pressed="true"]') || tray.firstElementChild).focus();
+    };
+    const update = () => {
+      const slug = D.match[st.w][st.f], p = D.projects[slug];
+      const whatRow = D.what.find(x => x[0] === st.w), whenRow = D.when.find(x => x[0] === st.t);
+      const offerId = whatRow[2] || 'mvp', o = D.offers[offerId];
+      sb.style.setProperty('--acc', p.accent);
+      const img = $('sb-img');
+      if (!img.src.endsWith(p.img)) { img.classList.add('swap'); setTimeout(() => { img.src = p.img; img.onload = () => img.classList.remove('swap'); setTimeout(() => img.classList.remove('swap'), 400); }, reduce ? 0 : 180); }
+      const nm = $('sb-name'); nm.href = 'work/' + slug + '/'; nm.firstChild.textContent = p.name + ' ';
+      const pill = $('sb-pill'); pill.className = 'pill ' + p.tone; pill.textContent = p.status;
+      $('sb-why').textContent = D.why[slug];
+      $('sb-out').innerHTML = o.outcomes.map(x => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg><span>${x.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span></li>`).join('');
+      $('sb-pace').textContent = D.pace[st.t] + ' The exact timeline comes in writing before we start.';
+      const pkg = $('sb-pkg'); pkg.href = 'services/#offer-' + offerId; pkg.textContent = o.name;
+      const sentence = `I need ${whatRow[1]} for ${labelOf('f')}, ${whenRow[1]}.`;
+      const q = new URLSearchParams(Object.assign(whatRow[2] ? { offer: whatRow[2] } : { need: 'Something else' }, { when: whenRow[2], idea: sentence }));
+      $('sb-cta').href = 'contact/?' + q.toString();
+      live.textContent = `${sentence} Closest build: ${p.name}.`;
+      const out = sb.querySelector('.sb-out'); if (!reduce) { out.classList.remove('pulse'); void out.offsetWidth; out.classList.add('pulse'); }
+    };
+    toks.forEach(t => t.addEventListener('click', e => { e.stopPropagation(); open(t.dataset.slot); }));
+    tray.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button[data-v]'); if (!b || !openSlot) return;
+      const slot = openSlot; st[slot] = b.dataset.v;
+      const t = toks.find(x => x.dataset.slot === slot), tt = t.querySelector('.tok-t');
+      tt.textContent = labelOf(slot); tt.classList.remove('roll'); void tt.offsetWidth; if (!reduce) tt.classList.add('roll');
+      t.setAttribute('aria-label', `${{ w: 'What', f: 'For', t: 'When' }[slot]}: ${labelOf(slot)}. Change`);
+      close(true); update();
+    });
+    tray.addEventListener('keydown', e => {
+      const bs = [...tray.querySelectorAll('button')], k = bs.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && k > -1) { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && k > -1) { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    });
+    document.addEventListener('click', () => close(false));
+  }
 })();

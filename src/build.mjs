@@ -341,57 +341,137 @@ ${briefForm()}
 </div></div></section>`;
 }
 
-// ---- home: compact bento ----
-function tileProject(p, rel, feature) {
-  const m = man[p.slug];
-  const img = pic(m.card, feature ? '(min-width:1080px) 640px, (min-width:720px) 46vw, 112px' : '(min-width:1080px) 320px, (min-width:720px) 46vw, 112px', p.cardAlt || `${p.name} on desktop`, '', feature).html(rel);
-  return `<a class="tile tp${feature ? ' tp-feature' : ''}" href="${rel}work/${p.slug}/" style="--accent:${p.accent}" data-cats="${p.cats.join(' ')}">
-<span class="tp-media">${img}</span>
-<span class="tp-body"><span class="tp-top"><b class="tp-name">${esc(p.name)}</b>${icon.arrow}</span>${recogPills(p)}<span class="tp-pitch">${esc(p.card)}</span></span></a>`;
+// ---- home: live tour hero + sentence builder ----
+const phoneSrc = (slug, rel = '') => `${rel}assets/img/${man[slug].phone['560'][0]}`;
+const small320 = JSON.parse(fs.readFileSync('src/static/img320/map.json', 'utf8'));
+const phoneSet = (slug, rel = '') => `${rel}assets/img/${small320[slug]} 320w, ${phoneSrc(slug, rel)} 560w`;
+const SB = {
+  what: [
+    ['app', 'a business app or website', 'business-app'],
+    ['ai', 'an AI agent or voice assistant', 'ai-agent'],
+    ['game', 'a game', null],
+    ['token', 'a token or dapp', 'web3-launch'],
+    ['pwa', 'an installable web app', 'mvp'],
+    ['hack', 'a hackathon build', 'hackathon'],
+  ],
+  for: [['biz', 'my shop or business'], ['startup', 'my startup'], ['community', 'my community'], ['idea', 'my idea']],
+  when: [['asap', 'as soon as possible', 'As soon as possible'], ['month', 'within the next month', 'In the next month'], ['quarter', 'in 1–3 months', 'In 1–3 months'], ['explore', 'no rush, just exploring', 'Just exploring']],
+  // closest real build for each pick (what → for)
+  match: {
+    app: { biz: 'driven-grow', startup: 'civicard', community: 'civicard', idea: 'driven-grow' },
+    ai: { biz: 'civicard', startup: 'lastword', community: 'oath-table', idea: 'oath-table' },
+    game: { biz: 'oath-table', startup: 'onair', community: 'onair', idea: 'oath-table' },
+    token: { biz: 'sntry', startup: 'sntry', community: 'sntry', idea: 'heirloom' },
+    pwa: { biz: 'driven-grow', startup: 'onair', community: 'onair', idea: 'lastword' },
+    hack: { biz: 'heirloom', startup: 'lastword', community: 'lastword', idea: 'heirloom' },
+  },
+  why: {
+    'driven-grow': 'Staff and inventory apps for a working lab, on the phones the team already carries, with security in the database.',
+    'civicard': 'A public-records site with a source behind every fact; AI drafts, and a human editor approves every published explanation.',
+    'oath-table': 'A talk-to-play fantasy game with an AI game master and provably fair dice, in the browser.',
+    'onair': 'A phone-first app on a static link: tap it and you are watching a live room in seconds, with on-chain proof.',
+    'sntry': 'A meme token platform live on Monad mainnet, with its protections written into the contracts.',
+    'heirloom': 'A hackathon dapp judges can try on a phone, wallet-free, running the real contract bytecode.',
+    'lastword': 'A guardrailed AI agent wallet and an installable web app, built during the two-week NEAR Hackathon.',
+  },
+  pace: {
+    asap: 'Typical pace: a live preview link from week one. The fastest starting point is the Two-week MVP package.',
+    month: 'Typical pace: a live preview link from week one, then a demo every week.',
+    quarter: 'Typical pace: a live preview link from week one, then a demo every week until launch.',
+    explore: 'No rush: start with a scoping call and leave with a clear next step.',
+  },
+};
+const sbOffer = (w) => offers.find(o => o.id === (SB.what.find(x => x[0] === w)[2] || 'mvp'));
+function sbState(w, f, t) {
+  const slug = SB.match[w][f], p = projects.find(x => x.slug === slug), o = sbOffer(w);
+  const whatL = SB.what.find(x => x[0] === w), forL = SB.for.find(x => x[0] === f), whenL = SB.when.find(x => x[0] === t);
+  const sentence = `I need ${whatL[1]} for ${forL[1]}, ${whenL[1]}.`;
+  const q = new URLSearchParams({ ...(whatL[2] ? { offer: whatL[2] } : { need: 'Something else' }), when: whenL[2], idea: sentence });
+  return { slug, name: p.name, tone: p.status.tone, status: p.status.label, accent: p.accent, why: SB.why[slug], img: `assets/img/${small320[slug]}`, offerId: o.id, offerName: o.name, outcomes: o.outcomes.slice(0, 3), pace: SB.pace[t], cta: `contact/?${q.toString()}` };
 }
-function spark() {
-  // last 15 weeks of the heatmap, same colors and levels as the full map
-  const n = 15 * 7, cells = heatDays.slice(-n).map(d => { const inYear = d >= year.from && d <= year.to; const k = inYear ? (byDay[d]?.t || 0) : 0; return `<i data-l="${inYear ? lvl(k) : 0}"${inYear ? '' : ' class="pad"'}></i>`; }).join('');
-  const mb = monthNames.map((name, i) => { const k = `2026-${String(i + 1).padStart(2, '0')}`; const v = year.monthly[k] || 0; return `<i style="--h:${(monthMax ? v / monthMax : 0).toFixed(3)}" title="${name}: ${v.toLocaleString()}"></i>`; }).join('');
-  return `<span class="mini-heat" aria-hidden="true">${cells}</span><span class="mini-bars" aria-hidden="true">${mb}</span>`;
+function builder(rel) {
+  const d = { w: 'app', f: 'biz', t: 'month' };
+  const s = sbState(d.w, d.f, d.t);
+  const tok = (slot, list, cur, lab) => `<button type="button" class="tok" data-slot="${slot}" aria-expanded="false" aria-controls="sb-tray" aria-label="${lab}: ${esc(list.find(x => x[0] === cur)[1])}. Change"><span class="tok-t">${esc(list.find(x => x[0] === cur)[1])}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  const data = { what: SB.what, for: SB.for, when: SB.when, match: SB.match, why: SB.why, pace: SB.pace,
+    projects: Object.fromEntries(projects.map(p => [p.slug, { name: p.name, tone: p.status.tone, status: p.status.label, accent: p.accent, img: `assets/img/${small320[p.slug]}` }])),
+    offers: Object.fromEntries(offers.map(o => [o.id, { name: o.name, outcomes: o.outcomes.slice(0, 3) }])) };
+  return `<section id="services" class="sb-sec" aria-labelledby="sbh"><div class="wrap"><div class="sb" style="--acc:${s.accent}">
+<div class="sb-head"><p class="kicker">Work with me</p><h2 id="sbh" class="h3x">What I can <em>build for you.</em></h2><p class="sb-sub">Tap the words to make it yours. See the closest thing I’ve built, and how I’d build yours.</p></div>
+<div class="sb-grid">
+<div class="sb-left">
+<p class="sentence" id="sb-sentence">I need ${tok('w', SB.what, d.w, 'What')} for ${tok('f', SB.for, d.f, 'For')}, ${tok('t', SB.when, d.t, 'When')}.</p>
+<div class="tray" id="sb-tray" role="group" aria-label="Choose an option" hidden></div>
+<p class="sr" id="sb-live" aria-live="polite"></p>
+<ol class="sb-steps" aria-label="How it works"><li>Scoping call</li><li>Fixed quote</li><li>Weekly demos</li><li>Launch &amp; handoff</li></ol>
+</div>
+<div class="sb-out" aria-labelledby="sb-close">
+<div class="sb-match">
+<div class="mini-dev" aria-hidden="true"><img id="sb-img" src="${s.img}" alt="" width="560" height="1212" loading="lazy" decoding="async"></div>
+<div class="sb-mi"><p class="tk" id="sb-close">Closest thing I’ve built</p>
+<a class="sb-name" id="sb-name" href="${rel}work/${s.slug}/">${esc(s.name)} ${icon.arrow}</a>
+<span class="pill ${s.tone}" id="sb-pill">${esc(s.status)}</span>
+<p class="sb-why" id="sb-why">${esc(s.why)}</p></div>
+</div>
+<div class="sb-plan"><p class="tk">How I’d build yours</p>
+<ul id="sb-out">${s.outcomes.map(x => `<li>${icon.check}<span>${esc(x)}</span></li>`).join('')}</ul>
+<p class="sb-pace" id="sb-pace">${esc(s.pace)} The exact timeline comes in writing before we start.</p>
+<p class="sb-pkg">Package: <a id="sb-pkg" href="${rel}services/#offer-${s.offerId}">${esc(s.offerName)}</a> · ${esc(priceFor(s.offerId))}</p></div>
+<div class="sb-cta"><a class="btn btn-primary" id="sb-cta" href="${rel}${s.cta}">Start this project ${icon.right}</a></div>
+</div>
+</div>
+<ul class="sb-links"><li id="capabilities"><a href="${rel}services/#capabilities">Capabilities</a></li><li id="offers"><a href="${rel}services/#offers">Packages</a></li><li id="process"><a href="${rel}services/#process">Process</a></li><li id="faq"><a href="${rel}services/#faq">FAQ</a></li></ul>
+<script type="application/json" id="sb-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+</div></div></section>`;
+}
+function tour(rel) {
+  const n = projects.length;
+  return `<div class="tour" id="work" aria-roledescription="carousel" aria-label="A live tour of my ${n} products">
+<div class="dev-wrap"><div class="dev-glow" aria-hidden="true"></div><div class="dev" style="--acc:${projects[0].accent}">
+<div class="dev-screen">${projects.map((p, i) => `<img class="scr${i ? '' : ' on'}" ${i ? 'data-src' : 'src'}="${phoneSrc(p.slug, rel)}" ${i ? 'data-srcset' : 'srcset'}="${phoneSet(p.slug, rel)}" sizes="(min-width:960px) 250px, 40vw" alt="${esc(p.name)} on a phone" width="560" height="1212" decoding="async"${i ? '' : ' fetchpriority="high"'}>`).join('')}<span class="dev-sheen" aria-hidden="true"></span></div>
+<span class="dev-island" aria-hidden="true"></span></div></div>
+<div class="tcaps">${projects.map((p, i) => `<div class="tcap${i ? '' : ' on'}" style="--acc:${p.accent}" data-i="${i}"${i ? ' aria-hidden="true" inert' : ''}>
+<span class="tcap-n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span>
+<a class="tcap-name" href="${rel}work/${p.slug}/">${esc(p.name)}</a>${recogPills(p)}
+<p class="tcap-pitch">${esc(p.card)}</p>
+<a class="tcap-go" href="${rel}work/${p.slug}/">Open the case study ${icon.right}</a></div>`).join('')}</div>
+<div class="tour-ctl"><div class="segs" role="group" aria-label="Choose a product">${projects.map((p, i) => `<button type="button" class="seg${i ? '' : ' on'}" data-i="${i}" style="--acc:${p.accent}" aria-label="Show ${esc(p.name)}" aria-pressed="${!i}" title="${esc(p.name)}"><i></i></button>`).join('')}</div>
+<button type="button" class="tour-pp" aria-pressed="false" aria-label="Pause the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="i-play" d="M8 5v14l11-7z" fill="currentColor"/></svg></button></div>
+<a class="tour-all" href="${rel}work/">All ${n} products, each with a live link ${icon.right}</a>
+</div>`;
+}
+function heatBand() {
+  // every week of 2026 as a column; older weeks hide on narrow screens
+  const cells = heatDays.map((d, i) => { const inYear = d >= year.from && d <= year.to; const k = inYear ? (byDay[d]?.t || 0) : 0; const wk = Math.floor(i / 7); const old = weeks - wk > 26 ? ' data-old' : ''; return `<i data-l="${inYear ? lvl(k) : 0}"${inYear ? '' : ' class="pad"'}${old}></i>`; }).join('');
+  return `<span class="band-heat" style="--wk:${weeks}" aria-hidden="true">${cells}</span>`;
 }
 function index() {
   const rel = '';
-  const navTiles = [['capabilities', 'What I can build', `${capabilities.length} outcomes, each backed by a project you can open`], ['offers', 'Packages and pricing', priceFor('default')], ['process', 'How it works', 'Four steps. No surprises.'], ['faq', 'FAQ', `${faq.length} straight answers`]];
   return head({ title: site.title, desc: site.description, rel, url: site.baseUrl + '/', og: 'home', active: 'home', extraHead: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.baseUrl + '/', homeLocation: { '@type': 'Place', name: site.location }, sameAs: [site.github, xUrl] })}</script>` }) + `
 <main id="main" class="home">
-<section class="hero hero-c" aria-labelledby="h"><div class="hero-glow" aria-hidden="true"></div><div class="wrap hero-grid">
+<section class="hero hero-w" aria-labelledby="h"><div class="hero-glow" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow"><span class="dot" aria-hidden="true"></span>${esc(site.availability)} · Michigan, USA</p>
 <h1 id="h" class="display hero-title">I design and build complete apps, AI agents and games. <em>Fast.</em></h1>
 <p class="lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
-<div class="cta-row"><a class="btn btn-primary" href="contact/">Start a project ${icon.right}</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+<div class="cta-row"><a class="btn btn-primary" href="contact/">Start a project ${icon.right}</a><a class="btn btn-ghost" href="#services">What can you build?</a></div>
 </div>
-<div class="stats" role="list">
-<div class="stat" role="listitem"><b data-count="${projects.length}">${projects.length}</b><span>products, each with a live link</span><small>Apps · AI · Games · Web3</small></div>
-<div class="stat" role="listitem"><b data-count="6">6</b><span>new products built in 7 weeks</span><small>Oct 15 – Dec 4, 2026</small></div>
-</div></div></section>
+${tour(rel)}
+</div></section>
 
-<section class="bento-sec" aria-labelledby="wk"><div class="wrap">
-<div class="bento-head"><div><p class="kicker">Selected work</p><h2 id="wk" class="h3x">Seven products. <em>Ready to explore.</em></h2></div>
-<div class="bento-links"><details class="keyd"><summary>What the labels mean</summary><ul class="legend-row">${legend.map(([t, l, d]) => `<li><span class="pill ${t}">${l}</span><span>${d}</span></li>`).join('')}</ul></details><a class="more" href="work/">Filter all work ${icon.right}</a></div></div>
-<div class="bento">
-<div class="tp-rail" id="work" role="region" aria-label="Projects, swipe for more" tabindex="-1">${projects.map((p, i) => tileProject(p, rel, i === 0)).join('')}</div>
-<p class="rail-hint" aria-hidden="true"><span class="rail-dots">${projects.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span>Swipe for all ${projects.length}</p>
-<a class="tile tship" id="shiplog" href="ship-log/">
-<span class="tk">Ship log · 2026</span>
-<span class="tship-viz">${spark()}</span>
-<span class="tship-stats" role="list"><span role="listitem"><b data-count="${activeDays}">${activeDays}</b> build days in 2026<small>Days with commits, in ${weeksActive} of ${totalWeeks} weeks</small></span><span role="listitem"><b data-count="${year.longestStreak}">${year.longestStreak}</b> day build streak<small>${fmt(streakStart, { month: 'short', day: 'numeric' })} – ${fmt(year.longestStreakEnded, { month: 'short', day: 'numeric' })}, 2026</small></span><span role="listitem"><b>${total.toLocaleString()}</b> commits<small>${portfolioTotal.toLocaleString()} in these projects</small></span></span>
-<span class="tgo">Heatmap, monthly totals and the day-by-day log ${icon.right}</span></a>
-<a class="tile tabout" id="about" href="about/"><span class="tk">About</span><span class="tabout-row"><span class="mono-mark lg" aria-hidden="true">AG</span><span class="tt">${esc(about.heading).replace('start to finish.', '<em>start to finish.</em>')}</span></span>
-<span class="tsub">Michigan, USA · Eastern Time · Remotely, hands-on, with weekly demos (live or recorded)</span><span class="tgo">My story and how I work ${icon.right}</span></a>
-<div class="tile tsvc" id="services"><span class="tk">Work with me</span><p class="tt">What I can <em>build for you.</em></p>
-<ul class="tsvc-offers">${offers.map(o => `<li><a href="services/#offer-${o.id}">${esc(o.name)}</a></li>`).join('')}</ul>
-<ul class="tsvc-links">${navTiles.map(([id, t, s]) => `<li id="${id}"><a href="services/#${id}"><b>${esc(t)}</b><span>${esc(s)}</span>${icon.right}</a></li>`).join('')}</ul></div>
-<div class="tile tcontact" id="contact"><span class="tk">Start a project</span><p class="tt">Let’s build <em>it.</em></p>
-<p class="avail"><span class="dot" aria-hidden="true"></span>${esc(site.availability)}</p>
-<div class="cta-row"><a class="btn btn-sm btn-primary" href="contact/">Write a short brief ${icon.right}</a>${site.email ? `<a class="btn btn-sm btn-ghost" href="mailto:${esc(site.email)}?subject=Project%20inquiry">${icon.mail} Email me</a>` : ''}<a class="btn btn-sm btn-ghost" href="${esc(dmHref())}" target="_blank" rel="noopener" aria-label="${esc(xLabel)}">${icon.x} DM on X</a></div>
-${site.elevenAgentId ? `<div class="task" id="ask"><button type="button" class="ask-chip" data-open-agent>${icon.mic}<span><b>Ask my portfolio</b> Talk to my work: a voice guide that knows every project here.</span></button><p class="fine">${askFine}</p></div>` : ''}
-</div>
+${builder(rel)}
+
+<section class="tail" aria-label="Ship log, about and contact"><div class="wrap tail-grid">
+<a class="band" id="shiplog" href="ship-log/">
+<span class="band-top"><span class="tk">Ship log · 2026</span><span class="band-live"><span class="dot" aria-hidden="true"></span>${last30Days}/30 of the last 30 days active</span></span>
+${heatBand()}
+<span class="band-stats"><span><b>${activeDays}</b> build days in 2026<small>Days with commits, in ${weeksActive} of ${totalWeeks} weeks</small></span><span><b>${year.longestStreak}</b> day build streak<small>${fmt(streakStart, { month: 'short', day: 'numeric' })} – ${fmt(year.longestStreakEnded, { month: 'short', day: 'numeric' })}, 2026</small></span><span><b>6</b> new products built in 7 weeks<small>Oct 15 – Dec 4, 2026</small></span></span>
+<span class="tgo">${total.toLocaleString()} commits · heatmap, monthly totals and the day-by-day log ${icon.right}</span></a>
+<a class="sig" id="about" href="about/"><span class="mono-mark lg" aria-hidden="true">AG</span><span class="sig-t"><span class="tk">About</span><span class="tt">${esc(about.heading).replace('start to finish.', '<em>start to finish.</em>')}</span><span class="tsub">Michigan, USA · Eastern Time · Remotely, hands-on, with weekly demos (live or recorded)</span></span><span class="sig-go">${icon.arrow}<span class="sr">My story and how I work</span></span></a>
+<div class="closer" id="contact"><div class="closer-glow" aria-hidden="true"></div>
+<div class="closer-copy"><p class="tk">Start a project</p><p class="closer-t">Let’s build <em>it.</em></p>
+<p class="avail"><span class="dot" aria-hidden="true"></span>${esc(site.availability)}</p></div>
+<div class="closer-act"><div class="cta-row"><a class="btn btn-primary" href="contact/">Write a short brief ${icon.right}</a>${site.email ? `<a class="btn btn-ghost" href="mailto:${esc(site.email)}?subject=Project%20inquiry">${icon.mail} Email me</a>` : ''}<a class="btn btn-ghost" href="${esc(dmHref())}" target="_blank" rel="noopener" aria-label="${esc(xLabel)}">${icon.x} DM on X</a></div>
+${site.elevenAgentId ? `<div class="task" id="ask"><button type="button" class="ask-chip" data-open-agent>${icon.mic}<span><b>Ask my portfolio</b> Talk to my work: a voice guide that knows every project here.</span></button><p class="fine">${askFine}</p></div>` : ''}</div>
 </div>
 </div></section>
 </main>` + foot(rel);
@@ -487,6 +567,7 @@ fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync(
 fs.copyFileSync('src/static/app.js', path.join(ROOT, 'assets', 'app.js'));
 for (const f of fs.readdirSync('src/static/fonts')) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
+for (const f of fs.readdirSync('src/static/img320').filter(f => f.endsWith('.webp'))) fs.copyFileSync(`src/static/img320/${f}`, path.join(ROOT, 'assets', 'img', f));
 fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="41" font-family="monospace" font-weight="700" font-size="24" text-anchor="middle" fill="#0b0b10">AG</text></svg>`);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index());
 for (const sp of subPages()) { const d = path.join(ROOT, sp.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), subPage(sp)); }
