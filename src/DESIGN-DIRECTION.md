@@ -1,0 +1,60 @@
+# Design direction — v10 "Main Branch"
+
+## Concept
+A product builder's portfolio told the way his work actually happens: as a commit history.
+The home page reads like one branch of a repo, from `init` to `merge`:
+
+1. **init: who I am.** Kinetic headline and a waveform of every 2026 commit day (real data).
+2. **proof: seven products.** A pinned, scroll-driven reel. The device stays still while products advance.
+3. **log: the year in commits.** Data artwork: a radial year ring of 338 days, coloured by project, that you can tap.
+4. **branch: plan your build.** The sentence builder, reimagined. Your sentence checks out a branch, and the plan
+   (scoping call, fixed quote, weekly demos, launch) draws itself as commits, then merges into a live link.
+5. **merge: let's build it.** A full-bleed blue field with the quote and scoping-call flows.
+
+Case studies are walkthroughs of the product itself: a darkroom stage in the product's colour, a scroll-scrubbed device
+walkthrough of real screens with annotated callouts, and one interactive illustration of the product's core flow.
+
+## Research notes (2025–2026 award patterns)
+- Awwwards SOTD 2026 (Hearst Exhibit, Jesper Landberg, Mat Voyce). Restrained two-tone paper/graphite palettes.
+  Colour comes from the work. Kinetic type that never blocks reading. One signature motion.
+- Interop 2026 / Safari 26 brought native CSS scroll-driven animations and cross-document View Transitions to every
+  engine. Pinned storytelling no longer needs GSAP or Lenis.
+- Juror write-ups favour narrative pacing (scroll is the clock) over stacked cards. This site uses no card grids or bento.
+
+## Palette
+| Token | Hex | Use |
+|---|---|---|
+| Paper | `#EEEAE2` | Ground. Warm bone, like a printed spec sheet |
+| Paper 2 | `#E4DFD3` | Bands, inputs |
+| Ink | `#121014` | Type, rules, the branch line |
+| Graphite | `#5C564D` | Secondary text (5.9:1 on paper) |
+| Merge Blue | `#2B3BFF` | The only saturated colour: signal, links and full-bleed "field" moments (paper on blue is 5.5:1) |
+| Darkroom | `#0F0F13` | Product stages, where each product's own accent glows |
+
+Project accents appear only inside the work: the reel, the case-study stages and the year ring.
+
+## Type
+- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted and subset to 78 KB.
+  Display is set condensed (width 75–82, weight 700–800, tracking −0.04em, leading 0.88) at viewport sizes
+  (`clamp(3.2rem, 13vw, 12rem)`). Body runs at width 100, weight 400. The width axis is the kinetic device: the headline
+  condenses as you scroll.
+- **JetBrains Mono** (subset to 21 KB) for data, labels and "commit" meta: dates, counts, chapter markers.
+- No serif italics, no gradients on type.
+
+## Signature motif
+**The branch line.** A 2 px ink line with commit nodes. It marks chapters on the home page (a left rail on desktop,
+a top progress line on phones). It draws the plan in the builder, steps through the contact flow, and draws the
+architecture in each case study. The **commit waveform** (real daily commits) is the hero artwork. The **year ring**
+is the ship-log artwork.
+
+## Motion principles
+1. **Scroll is the clock.** Pinned sequences (work reel, case-study walkthroughs, manifesto) are scrubbed linearly by
+   scroll. They use a 1 KB rAF helper that writes `--p` on sticky sections, plus native `animation-timeline: view()`
+   where supported.
+2. **Decelerate in, never bounce.** Entrances use `cubic-bezier(.22,1,.36,1)` at 700–900 ms. Hovers take 180 ms.
+3. **One signature move per screen.** Everything else stays quiet.
+4. **Native first, zero libraries.** No GSAP, Lenis or WebGL. Pages morph through cross-document View Transitions
+   (`@view-transition`). The reel's phone becomes the case-study phone.
+5. **Reduced motion is a designed state, not a fallback.** Pinned sequences become stacked, fully readable chapters.
+   Kinetic type stays at rest, and every step and screen remains visible.
+6. **Performance budget.** Fonts 99 KB, no third-party JS on load, images lazy except the hero, Lighthouse mobile 90+.

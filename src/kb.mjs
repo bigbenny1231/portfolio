@@ -10,5 +10,5 @@ t += `\nWHAT ANDREW CAN BUILD FOR YOU\n` + capabilities.map(c => `- ${c.title}: 
 t += `\n\nHOW WORKING WITH ANDREW WORKS\n` + steps.map(([a, b], i) => `${i + 1}. ${a}: ${b}`).join('\n');
 t += `\n\nOFFERS (${price})\n` + offers.map(o => `- ${o.name}: ${o.pitch} Includes: ${o.outcomes.join('; ')}. ${o.proof}`).join('\n');
 t += `\n\nFAQ\n` + faq.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n');
-t += `\n\nHOW TO HIRE ANDREW: Point visitors to the "Start a project" page (bigbenny1231.github.io/portfolio/contact/, also the button in the top menu on every page); it opens a prefilled message. Ask them to describe the idea, deadline and budget range.\n`;
+t += `\n\nHOW TO HIRE ANDREW: Point visitors to the "Start a project" page (bigbenny1231.github.io/portfolio/contact/, also the button in the top menu on every page); it has two options: (A) a four-step project brief (what, when, budget, idea) that opens a prefilled X DM, and (B) a scoping-call request where they pick weekdays and a time of day in Eastern Time, also sent as a prefilled X DM; Andrew replies to confirm a time. There is no booking calendar. Ask them to describe the idea, deadline and budget range. On the home page, the "What I can build for you" planner lets them tap words to shape a plan and then prefills the brief.\n`;
 fs.writeFileSync('research/kb.txt', t); console.log(t.length);
