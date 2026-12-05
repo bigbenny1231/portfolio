@@ -1,4 +1,7 @@
 import fs from 'fs'; import path from 'path';
+import { depth, principles } from './depth.mjs';
+import { SNTRY, ONAIR, LASTWORD, HEIRLOOM } from './chains.mjs';
+import { codeToHtml } from 'shiki';
 import { site, categories, projects, milestones, offers, sntryEngine, process as steps, faq, about, capabilities } from './data.mjs';
 const mixWhite = (hex, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
 const ROOT = path.resolve('site');
@@ -299,34 +302,9 @@ ${ch('01', 'init', 'Who I am')}
 <a class="link-arrow" href="${rel}about/">My story and how I work ${icon.right}</a></div>
 </div></section>`;
 }
-function reel(rel) {
-  const n = projects.length;
-  const steps = projects.map((p, i) => {
-    const facts = p.facts.slice(0, 3);
-    return `<article class="rs${i ? '' : ' on'}" data-i="${i}" style="--acc:${p.accent}" aria-labelledby="rs-${p.slug}">
-<div class="rs-media">${devPhone(p.slug, rel, `${p.name} on a phone`, { lazyData: i > 0, sizes: '(min-width:960px) 300px, 40vw' })}<span class="rs-glow" aria-hidden="true"></span></div>
-<div class="rs-copy">
-<p class="rs-n mono">${pad2(i + 1)} / ${pad2(n)} · ${esc(catShort(p))}</p>
-<h3 class="rs-name" id="rs-${p.slug}"><a href="${rel}work/${p.slug}/" data-vt="${p.slug}">${esc(p.name)}</a></h3>
-${recogPills(p)}
-<p class="rs-line">${esc(p.card)}</p>
-${p.slug === 'sntry' ? `<p class="rs-extra mono">Engine: apex.fun · 55 contracts on Monad mainnet · 92 test files · 9 AI security agents</p>` : ''}
-<dl class="rs-facts">${facts.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-<a class="rs-go" href="${rel}work/${p.slug}/" data-vt="${p.slug}">Walk through ${esc(p.name)} ${icon.right}</a>
-</div></article>`;
-  }).join('');
-  return `<section class="reel" id="work" style="--n:${n}" aria-labelledby="wk">
-<div class="reel-stage">
-<div class="wrap reel-head">${ch('02', 'proof', 'Seven products, live links')}<h2 id="wk" class="sr">Selected work</h2>
-<ol class="reel-ticks" aria-label="Jump to a product">${projects.map((p, i) => `<li><button type="button" data-go="${i}" style="--acc:${p.accent}" aria-label="${esc(p.name)}"><i></i><span>${esc(p.name)}</span></button></li>`).join('')}</ol></div>
-<div class="wrap reel-steps">${steps}</div>
-</div>
-<div class="wrap reel-all"><a class="link-arrow" href="${rel}work/">All ${n} products, each with a live link ${icon.right}</a></div>
-</section>`;
-}
 function logSec(rel) {
   return `<section class="logsec" id="shiplog" aria-labelledby="lg"><div class="wrap">
-${ch('03', 'log', 'The year in commits')}
+${ch('04', 'log', 'The year in commits')}
 <div class="log-grid2"><div class="log-copy"><h2 id="lg" class="h2">Consistency you can check.</h2>
 <p class="lede">Every spoke is a day of 2026, straight from my GitHub, coloured by the project that got the most work that day. Automated bot commits are left out; private repos show as counts and dates only.</p>
 </div>
@@ -386,7 +364,7 @@ function planner(rel) {
     projects: Object.fromEntries(projects.map(p => [p.slug, { name: p.name, tone: p.status.tone, status: p.status.label, accent: p.accent, img: `assets/img/${small320[p.slug]}` }])),
     offers: Object.fromEntries(offers.map(o => [o.id, { name: o.name, outcomes: o.outcomes.slice(0, 3) }])) };
   return `<section id="services" class="plan" aria-labelledby="sbh"><div class="wrap">
-${ch('04', 'branch', 'Plan your build')}
+${ch('05', 'branch', 'Plan your build')}
 <div class="plan-grid">
 <div class="plan-left">
 <h2 id="sbh" class="h2">What I can build for you.</h2>
@@ -413,7 +391,7 @@ ${steps.map(([t, desc], i) => `<li class="g-c"><span class="g-node" aria-hidden=
 }
 function merge(rel) {
   return `<section class="merge" id="start" aria-labelledby="mg"><div class="wrap">
-${ch('05', 'merge', 'Your project')}
+${ch('06', 'merge', 'Your project')}
 <svg class="merge-art" viewBox="0 0 400 520" aria-hidden="true" focusable="false"><path class="ma-main" d="M120 0V520"/><path class="ma-br" d="M120 70C120 150 280 150 280 230V330C280 410 120 410 120 480"/><circle cx="120" cy="70" r="11"/><circle class="o" cx="280" cy="230" r="9"/><circle class="o" cx="280" cy="280" r="9"/><circle class="o" cx="280" cy="330" r="9"/><circle class="m" cx="120" cy="480" r="17"/><text x="300" y="234">scope</text><text x="300" y="284">build</text><text x="300" y="334">demo</text><text x="146" y="486">live</text></svg>
 <h2 id="mg" class="merge-t">Let’s build <span>it.</span></h2>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p>
@@ -425,7 +403,7 @@ ${ch('05', 'merge', 'Your project')}
 ${site.elevenAgentId ? `<p class="fine inv">Ask my portfolio is a voice guide that knows every project here. ${askFine}</p>` : ''}
 </div></section>`;
 }
-const chapters = [['top', '00', 'start'], ['about', '01', 'init'], ['work', '02', 'proof'], ['shiplog', '03', 'log'], ['services', '04', 'branch'], ['start', '05', 'merge']];
+const chapters = [['top', '00', 'start'], ['about', '01', 'init'], ['work', '02', 'proof'], ['think', '03', 'think'], ['shiplog', '04', 'log'], ['services', '05', 'branch'], ['start', '06', 'merge']];
 function index() {
   const rel = '';
   return head({ title: site.title, desc: site.description, rel, url: site.baseUrl + '/', og: 'home', active: 'home', extraHead: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.baseUrl + '/', homeLocation: { '@type': 'Place', name: site.location }, sameAs: [site.github, xUrl] })}</script>` }) + `
@@ -434,6 +412,7 @@ function index() {
 ${hero(rel)}
 ${manifesto(rel)}
 ${reel(rel)}
+${thinkSec(rel)}
 ${logSec(rel)}
 ${planner(rel)}
 ${merge(rel)}
@@ -461,7 +440,7 @@ function secWork(rel, h = 'h2') {
 }
 function secCaps(rel, h = 'h2') {
   return `<section id="capabilities" class="caps" aria-labelledby="cp"><div class="wrap">
-<div class="page-head">${ch('04', 'branch', 'Capabilities')}${H(h, 'cp', h === 'h1' ? 'page-t' : 'h2', 'What I can build for you.')}
+<div class="page-head">${ch('05', 'branch', 'Capabilities')}${H(h, 'cp', h === 'h1' ? 'page-t' : 'h2', 'What I can build for you.')}
 <p class="lede">Real outcomes, each one backed by a project you can open today.</p></div>
 ${h === 'h1' ? '<h2 class="sr">Outcomes I build</h2>' : ''}<ol class="caps-list">${capabilities.map((c, i) => `<li class="cap rv"><span class="cap-n mono">${pad2(i + 1)}</span><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p><p class="cap-proof"><span class="mono">proof</span>${c.proof.map(sl => { const pp = projects.find(p => p.slug === sl); return `<a href="${rel}work/${sl}/" style="--acc:${pp.accent}"><i aria-hidden="true"></i>${esc(pp.name)}</a>`; }).join('')}</p></li>`).join('')}</ol>
 </div></section>`;
@@ -515,7 +494,7 @@ function secAsk() {
 function secShiplog(rel, h = 'h2') {
   const tl = milestones.map(([d, n, t]) => `<li class="${d > nyDate(BUILD.toISOString()) ? 'future' : ''}"><span class="tl-node" aria-hidden="true"></span><time class="mono" datetime="${d}">${fmt(d)}</time><strong>${esc(n)}</strong> <span>${esc(t)}</span></li>`).join('');
   return `<section id="shiplog" class="shiplog" aria-labelledby="sl"><div class="wrap">
-<div class="page-head">${ch('03', 'log', 'Ship log · 2026')}${H(h, 'sl', 'page-t', 'Consistency you can check.')}
+<div class="page-head">${ch('04', 'log', 'Ship log · 2026')}${H(h, 'sl', 'page-t', 'Consistency you can check.')}
 <p class="lede">Every square is a day with commits in 2026, straight from my GitHub, in Eastern Time (Jan 1 to ${fmt(year.to, { month: 'short', day: 'numeric' })}). Automated bot commits are left out, and private repos show as counts and dates only.</p></div>
 <div class="log-grid2">${ringFig(rel, true)}<div>${statRow()}<p class="heat-note mono">${total.toLocaleString()} commits in total · ${portfolioTotal.toLocaleString()} in these projects · ${otherN.toLocaleString()} other work</p></div></div>
 <div class="log">
@@ -571,7 +550,7 @@ function callForm() {
 }
 function secContact(rel, h = 'h2') {
   return `<section id="contact" class="contact" aria-labelledby="ct"><div class="wrap">
-<div class="contact-head">${ch('05', 'merge', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span>it.</span>')}
+<div class="contact-head">${ch('06', 'merge', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span>it.</span>')}
 <p class="lede">Tell me what you want to build, when you need it and a rough budget. I’ll come back with a plan and the closest thing I’ve already built.</p>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p></div>
 <div class="contact-grid">
@@ -596,7 +575,7 @@ const subPages = () => {
     { slug: 'work', title: 'Work · Andrew Garretson', desc: 'Seven products with live links: installable web apps, AI and voice assistants, games and blockchain products. Filter by what you need built and open any case study.', og: 'work', crumb: 'Work', active: 'work', body: secWork(rel, 'h1') },
     { slug: 'services', title: 'Services, packages and process · Andrew Garretson', desc: 'What I can build for you, the packages, how pricing works (fixed quote after a scoping call, milestone billing, weekly demos), the four-step process and straight answers.', og: 'services', crumb: 'Services', active: 'services', body: secCaps(rel, 'h1') + secOffers(rel) + secProcess() + secFaq() + subCta(rel) },
     { slug: 'ship-log', title: 'Ship log 2026 · Andrew Garretson', desc: `Every day with commits in 2026, straight from GitHub: ${activeDays} build days, a ${year.longestStreak}-day streak, monthly totals and the full day-by-day log.`, og: 'ship-log', crumb: 'Ship log', active: 'ship-log', body: secShiplog(rel, 'h1') },
-    { slug: 'about', title: 'About · Andrew Garretson', desc: 'Michigan-based product builder. One owner from the first sketch to the live link: design, code, contracts and launch.', og: 'about', crumb: 'About', active: 'about', body: secAbout(rel, 'h1') + secAsk() + subCta(rel) },
+    { slug: 'about', title: 'About · Andrew Garretson', desc: 'Michigan-based product builder. One owner from the first sketch to the live link: design, code, contracts and launch.', og: 'about', crumb: 'About', active: 'about', body: secAbout(rel, 'h1') + thinkSec(rel, '02', true) + secAsk() + subCta(rel) },
     { slug: 'contact', title: 'Start a project · Andrew Garretson', desc: 'Tell me what you want to build, when you need it and a rough budget. I’ll come back with a plan and the closest thing I’ve already built.', og: 'contact', crumb: 'Start a project', active: 'contact', body: secContact(rel, 'h1') },
   ];
 };
@@ -610,7 +589,7 @@ const TRY = {
     steps: ['A 30-second call opens on what happens next in the stream', 'Pick Yes or No', 'Hold to confirm: the call is placed fee-free in a MagicBlock ephemeral rollup', 'Every 2 seconds a stream frame is hashed into a Merkle root posted on chain', 'Verdict, with the 12-second clip behind it that anyone can replay'],
     vis: `<div class="tv-air"><p class="tv-bug mono"><i></i>ON AIR</p><p class="tv-q">Will the next attempt land?</p><div class="tv-yn"><button type="button" class="tv-btn" data-pick="Yes">Yes</button><button type="button" class="tv-btn" data-pick="No">No</button></div><button type="button" class="tv-hold" data-hold disabled><span class="tv-ring" aria-hidden="true"></span><span class="tv-hold-t">Hold to confirm</span></button><p class="tv-clock mono" aria-live="polite">0:30</p><div class="tv-frames" aria-hidden="true">${'<i></i>'.repeat(15)}</div></div>`,
     acts: [['reset', 'Reset']], note: 'The countdown runs 6× faster here, and the outcome is random.' },
-  'oath-table': { t: 'Dice you can check.', intro: 'Oath Table rolls every die on the server from a committed seed, and anyone can verify the rolls afterwards at /verify. Here is the same commit-then-reveal idea, running in your browser with SHA-256:',
+  'oath-table': { t: 'Dice you can check.', intro: 'Oath Table rolls every die on the server from a committed seed, and anyone can verify the rolls afterwards at /verify. This demo runs the same algorithm in your browser: the fingerprint is SHA-256 of the seed, and each die is HMAC-SHA256 of the seed with rejection sampling, so a d20 is exactly fair:',
     steps: ['The table commits to a secret seed and shows its fingerprint first', 'Every die is rolled from that seed', 'Afterwards the seed is revealed, and anyone can recompute every roll'],
     vis: `<div class="tv-dice"><p class="mono tv-commit">Commitment <span data-commit>…</span></p><div class="tv-die" aria-live="polite"><b data-die>d20</b></div><p class="mono tv-rolls" data-rolls>No rolls yet</p><p class="mono tv-verify" data-verify></p></div>`,
     acts: [['roll', 'Roll a d20'], ['verify', 'Reveal and verify'], ['reset', 'New seed']] },
@@ -631,19 +610,15 @@ const TRY = {
     vis: `<div class="tv-prof"><p class="mono">Example profile</p><ul><li>Roll-call vote <button type="button" class="tv-badge" data-src="clerk.house.gov">source</button></li><li>Sponsored bill <button type="button" class="tv-badge" data-src="congress.gov">source</button></li><li>Campaign money <button type="button" class="tv-badge" data-src="fec.gov">source</button></li></ul><div class="tv-receipt mono" data-receipt aria-live="polite">Tap a badge</div></div>`,
     acts: [['bad', 'Try an off-list source'], ['reset', 'Reset']], note: 'Example receipt: the layout of a real one, not a specific record.' },
 };
-function tryIt(p) {
+function tryIt(p, n = '03') {
   const c = TRY[p.slug]; if (!c) return '';
   return `<section class="try" id="try" data-try="${p.slug}" aria-labelledby="try-h"><div class="wrap">
-${ch('03', 'try', 'The core flow')}
+${ch(n, 'try', 'The core flow')}
 <div class="try-grid"><div><h2 id="try-h" class="h2">${esc(c.t)}</h2><p class="lede">${esc(c.intro)}</p>
 <ol class="try-steps">${c.steps.map((s, i) => `<li data-s="${i}"><span class="mono">${pad2(i + 1)}</span>${esc(s)}</li>`).join('')}</ol></div>
 <div class="try-box"><div class="try-vis">${c.vis}</div><div class="try-ctl">${c.acts.map(([a, l], i) => `<button type="button" class="btn btn-sm ${i ? 'btn-ghost-inv' : 'btn-acc'}" data-act="${a}">${esc(l)}</button>`).join('')}</div>
 <p class="try-fine mono">Interactive illustration of how ${esc(p.name)} works. It runs entirely in your browser and touches no live contract or data.${c.note ? ' ' + esc(c.note) : ''}</p></div></div>
 </div></section>`;
-}
-function archDiagram(p) {
-  const n = p.arch.length;
-  return `<ol class="arch" style="--n:${n}" aria-label="${esc(p.name)} architecture: ${esc(p.arch.map(([t, items]) => `${t} (${items.join(', ')})`).join(', then '))}">${p.arch.map(([t, items], i) => `<li class="arch-node"><span class="arch-dot" aria-hidden="true"></span><span class="arch-i mono">${pad2(i + 1)}</span><b>${esc(t)}</b>${items.map(x => `<span>${esc(x)}</span>`).join('')}</li>`).join('')}</ol>`;
 }
 function caseStudy(p, i) {
   const rel = '../../'; const m = man[p.slug];
@@ -657,10 +632,12 @@ function caseStudy(p, i) {
   const frame = (x) => x.kind === 'd'
     ? `<div class="browser"><div class="bar3"><i></i><i></i><i></i></div>${pic(x.img, '(min-width:960px) 760px, 92vw', x.cap).html(rel)}</div>`
     : `<div class="dev"><div class="dev-screen">${pic(x.img, '(min-width:960px) 280px, 52vw', x.cap).html(rel)}</div><span class="dev-island" aria-hidden="true"></span></div>`;
-  const walk = `<section class="walk" id="walk" style="--n:${g.length}" aria-labelledby="wt">
-<div class="walk-stage"><div class="wrap walk-head">${ch('02', 'walk', 'Screen by screen')}<h2 id="wt" class="h2">Walk through ${esc(p.name)}.</h2>
-<ol class="walk-ticks" aria-label="Jump to a screen">${g.map((x, k) => `<li><button type="button" data-go="${k}" aria-label="Screen ${k + 1}: ${esc(x.cap)}"><i></i></button></li>`).join('')}</ol></div>
-<div class="wrap walk-steps">${g.map((x, k) => `<figure class="ws ws-${x.kind}${k ? '' : ' on'}" data-i="${k}"><div class="ws-frame"><div class="ws-box">${frame(x)}<span class="ws-pin mono" aria-hidden="true">${k + 1}</span></div></div><figcaption class="ws-call"><span class="ws-n mono">${pad2(k + 1)} / ${pad2(g.length)}</span><span class="ws-t">${esc(x.cap)}</span></figcaption></figure>`).join('')}</div></div>
+  let cn = 1; const nx = () => pad2(++cn);
+  const walkSlides = g.map((x, k) => `<figure class="ws ws-${x.kind}"><div class="ws-box">${frame(x)}</div><figcaption class="ws-call"><span class="ws-n mono">${pad2(k + 1)}</span><span class="ws-t">${esc(x.cap)}</span></figcaption></figure>`);
+  const runHtml = recSec(p, rel, REC[p.slug] ? nx() : '');
+  const walkN = nx();
+  const walk = `<section class="walk" id="walk" aria-labelledby="wt"><div class="wrap walk-head">${ch(walkN, 'walk', 'Screen by screen')}<h2 id="wt" class="h2">Walk through ${esc(p.name)}.</h2></div>
+${deck({ label: `${p.name} screens`, names: g.map(x => x.cap), slides: walkSlides, kind: 'walk' })}
 <div class="wrap"><p class="fine walk-fine">Captured from the live product on Dec 4–5, 2026. Launch graphics come from the project’s X account.</p></div></section>`;
   const video = fs.existsSync(`site/assets/video/${p.video}.mp4`) && p.video ? `<section class="cs-sec"><div class="wrap"><p class="kicker mono">In motion</p><h2 class="h2">The launch clip.</h2><div class="vid"><video muted loop playsinline preload="none" data-autoplay data-src="${rel}assets/video/${p.video}.mp4" poster="${rel}assets/video/${p.video}.jpg" width="960" height="540" aria-label="${esc(p.name)} launch clip"></video></div><p class="fine">10-second launch clip made for ${p.x ? '@' + p.x : 'the project'} on X.</p></div></section>` : '';
   const links = [[p.ctaLabel || 'Try it live', p.live], ...(p.extraLinks || []), ...(p.x ? [[`@${p.x} on X`, `https://x.com/${p.x}`]] : []), ...(p.repo ? [['Source code', p.repo]] : [])];
@@ -669,11 +646,11 @@ function caseStudy(p, i) {
   if (p.slug === 'sntry') {
     const ae = man['apex-fun'];
     const eg = ae.gallery.slice(0, 2).map(x => `<figure>${pic(x.img, '(min-width:820px) 600px, 100vw', x.cap).html(rel)}<figcaption>${esc(x.cap)}</figcaption></figure>`).join('');
-    engine = `<section class="cs-sec engine" id="engine"><div class="wrap"><p class="kicker mono">Under the hood</p><h2 class="h2">The engine: apex.fun</h2><p class="lede">${esc(sntryEngine.intro)}</p>
+    engine = `<div class="engine" id="engine"><h3 class="more-h">The engine: apex.fun</h3><p class="lede">${esc(sntryEngine.intro)}</p>
 <dl class="spec-nums">${sntryEngine.facts.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 <ol class="built">${sntryEngine.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol>
 <div class="tags">${sntryEngine.stack.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-<div class="engine-gallery">${eg}</div><p class="fine">Figures counted from the engine’s repo on Dec 5, 2026. The engine (apex.fun) ships as Sntry.Fun.</p></div></section>`;
+<div class="engine-gallery">${eg}</div><p class="fine">Figures counted from the engine’s repo on Dec 5, 2026. The engine (apex.fun) ships as Sntry.Fun.</p></div>`;
   }
   return head({ active: 'work', title: `${p.name} — case study · Andrew Garretson`, desc: `${p.card} A case study by Andrew Garretson.`, rel, url: `${site.baseUrl}/work/${p.slug}/`, og: p.slug, accent: p.accent }) + `
 <main id="main" class="cs" style="--acc:${p.accent};--acc-t:${mixWhite(p.accent, 0.3)}">
@@ -693,7 +670,7 @@ ${recogBlock(p)}
 <section class="spec" aria-labelledby="sp-h"><div class="wrap">
 ${ch('01', 'spec', 'At a glance')}<h2 id="sp-h" class="sr">Project details</h2>
 <div class="spec-grid">
-<div class="spec-big"><div><p class="k mono">What it is</p><p>${esc(p.what)}</p></div><div><p class="k mono">Who it’s for</p><p>${esc(p.who)}</p></div></div>
+<div class="spec-big">${depth[p.slug] ? `<div class="plain"><p class="k mono">In plain words</p><p>${esc(depth[p.slug].plain)}</p></div>` : ''}<div><p class="k mono">What it is</p><p>${esc(p.what)}</p></div><div><p class="k mono">Who it’s for</p><p>${esc(p.who)}</p></div></div>
 <dl class="spec-list">
 <div><dt class="mono">My role</dt><dd>${esc(p.role)}</dd></div>
 <div><dt class="mono">Timeline</dt><dd>${esc(p.when)}${r && r.last ? `<span class="fine" data-ago="${r.last}">latest commit ${fmt(nyDate(r.last))}</span>` : ''}</dd></div>
@@ -701,19 +678,141 @@ ${ch('01', 'spec', 'At a glance')}<h2 id="sp-h" class="sr">Project details</h2>
 <div><dt class="mono">Links</dt><dd class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(l)}</span><span aria-hidden="true">↗</span></a>`).join('')}</dd></div>
 <div><dt class="mono">Code</dt><dd>${esc(p.repoNote)}</dd></div>
 </dl></div></div></section>
+${runHtml}
 ${walk}
-${tryIt(p)}
-<section class="cs-sec story"><div class="wrap">${ch('04', 'why', 'Challenge and approach')}<div class="story-grid"><div><p class="kicker mono">The challenge</p><p class="story-p">${esc(p.problem)}</p></div><div><p class="kicker mono">The approach</p><p class="story-p">${esc(p.approach)}</p></div></div></div></section>
-<section class="cs-sec"><div class="wrap">${ch('05', 'arch', 'Architecture')}<h2 class="h2">How it fits together</h2>${archDiagram(p)}</div></section>
-<section class="cs-sec"><div class="wrap two">${'<div>' + ch('06', 'build', 'Standout features')}<h2 class="h2">What’s built</h2></div><ol class="built">${p.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>
-<section class="cs-sec edge"><div class="wrap"><p class="kicker mono">Why it’s impressive</p><h2 class="h2">The technical edge</h2><div class="standout">${p.standout.map(([t, d], k) => `<div class="so"><span class="mono">${pad2(k + 1)}</span><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div></section>
-${engine}
-<section class="cs-sec"><div class="wrap">${ch('07', 'calls', 'Key decisions')}<h2 class="h2">Smart calls</h2><div class="decisions">${p.decisions.map(([t, d]) => `<div class="decision"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div></section>
-<section class="cs-sec"><div class="wrap two"><div>${ch('08', 'status', 'Results')}<h2 class="h2">Where it stands</h2><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div><div class="outcome"><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k mono">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div></section>
+${tryIt(p, TRY[p.slug] ? nx() : '')}
+${verifySec(p, nx())}
+<section class="cs-sec story"><div class="wrap">${ch(nx(), 'why', 'Challenge and approach')}<div class="story-grid"><div><p class="kicker mono">The challenge</p><p class="story-p">${esc(p.problem)}</p></div><div><p class="kicker mono">The approach</p><p class="story-p">${esc(p.approach)}</p></div></div>
+<div class="standout">${p.standout.map(([t, d], k) => `<div class="so"><span class="mono">${pad2(k + 1)}</span><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div></section>
+${deepSec(p, nx(), engine)}
+<section class="cs-sec"><div class="wrap two"><div>${ch(nx(), 'status', 'Results')}<h2 class="h2">Where it stands</h2><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div><div class="outcome"><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k mono">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div></section>
 ${video}
 <section class="merge cs-cta"><div class="wrap"><p class="kicker mono inv">Your turn</p><h2 class="merge-t">Let’s build <span>yours.</span></h2><p class="lede inv">Love what ${esc(p.name)} does? I can design, build and launch something like it for you, with a fixed quote, milestone billing and weekly demos (live or recorded) all the way. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' }).replace(/btn-ghost/g, 'btn-ghost-inv').replace('btn-primary', 'btn-paper')}</div></div></section>
 <nav class="nextprev wrap" aria-label="More projects"><a href="${rel}work/${prev.slug}/" style="--acc:${prev.accent}"><small class="mono">← Previous</small><b>${esc(prev.name)}</b></a><a href="${rel}work/${next.slug}/" style="--acc:${next.accent}"><small class="mono">Next →</small><b>${esc(next.name)}</b></a></nav>
 </main>` + foot(rel);
+}
+
+// ---- Task 11: depth layer ----
+const LIVE = JSON.parse(fs.readFileSync('research/live-data.json', 'utf8'));
+const etTime = (iso, withDate = true) => new Intl.DateTimeFormat('en-US', { ...(withDate ? { month: 'short', day: 'numeric', year: 'numeric' } : {}), hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(new Date(iso)) + ' ET';
+const short = a => a.length > 16 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a;
+const icoL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const icoCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+// Highlight code excerpts at build time (no runtime JS).
+const dedent = s => { const ls = s.replace(/\s+$/, '').split('\n'); const m = Math.min(...ls.filter(l => l.trim()).map(l => l.match(/^ */)[0].length)); return ls.map(l => l.slice(m)).join('\n'); };
+const CODE = {};
+for (const [slug, d] of Object.entries(depth)) CODE[slug] = await codeToHtml(dedent(fs.readFileSync(`src/code/${d.hard.code.src}`, 'utf8')), { lang: d.hard.code.lang, theme: 'github-dark-dimmed' }).then(h => h.replace(/#768390/gi, '#9aa7b5'));
+// Recorded walkthroughs: chapter times picked from the clips' frames.
+const REC = {
+  sntry: [[0, 'First visit: what protects every coin, in plain words'], [2, 'Burned liquidity, explained'], [6, 'Coins can only move to wallets with a badge'], [8, 'Get Started opens the wallet step']],
+  onair: [[0, 'Every live stream is a market'], [3, 'Call the next 30 seconds'], [4, 'Paid the second it’s proven']],
+  'oath-table': [[0, 'Meet the Herald'], [2, 'Try one attack, no sign-up'], [6, 'Pick a target on the battle map'], [9, 'Attack roll against defence'], [12, 'The game rolls the d20, never the AI']],
+  heirloom: [[0, 'Ready: the vault answers only to a post-quantum key'], [2, 'Q-Day: an attacker derives the classical key'], [4, 'Forging a withdrawal'], [6, 'Refused on chain'], [7, 'Sealed: value kept 100%']],
+  lastword: [[0, 'The heartbeat'], [5, 'Vault 4, replayed from real NEAR testnet transactions'], [9, 'The agent pays within limits; an over-limit payment is refused'], [14, 'II. Silence: the beats stop']],
+  civicard: [[0, 'Search any federal officeholder'], [2, 'A real profile: Sen. Elissa Slotkin'], [4, 'Votes, bills and money, each with its source'], [8, 'Career in public office']],
+};
+const recSec = (p, rel, n) => {
+  const c = REC[p.slug]; if (!c) return '';
+  const src = `${rel}assets/walk/${p.slug}`;
+  return `<section class="cs-sec run" id="run" aria-labelledby="run-h"><div class="wrap run-grid">
+<div class="run-head">${ch(n, 'run', 'Watch it run')}<h2 id="run-h" class="h2">The real thing, recorded.</h2>
+<p class="lede">A screen recording of the live ${esc(p.name)} site in a phone-sized browser. Tap a step to jump to it.</p></div>
+<div class="run-chs"><ol class="chapters" data-chapters>${c.map(([t, l], k) => `<li><button type="button" data-t="${t}"${k ? '' : ' aria-current="true"'}><span class="mono">0:${String(t).padStart(2, '0')}</span>${esc(l)}</button></li>`).join('')}</ol>
+<p class="fine">Recorded from ${esc(p.liveLabel)} on Dec 5, 2026. No sound.</p></div>
+<div class="run-media"><div class="dev"><div class="dev-screen"><video class="rec" muted playsinline loop preload="none" controls poster="${src}-poster.webp" width="360" height="780" aria-label="Screen recording of ${esc(p.name)}"><source src="${src}.webm" type="video/webm"><source src="${src}.mp4" type="video/mp4"></video></div><span class="dev-island" aria-hidden="true"></span></div><span class="run-bar" aria-hidden="true"><i></i></span></div>
+</div></section>`;
+};
+// Live, verifiable data. Snapshot at build time; the page can re-check it in the browser.
+const ciLine = (slug) => {
+  const c = LIVE.ci?.[slug]; if (!c) return null;
+  const what = slug === 'lastword' ? 'scheduled keeper runs' : `${c.workflow} runs`;
+  const txt = `${c.recentOk} of the last ${c.recentN} ${what} on main passed${c.lastOk ? `; the latest passed ${fmt(nyDate(c.last))}` : `; latest ${fmt(nyDate(c.last))}`}`;
+  const url = c.repo ? `https://github.com/bigbenny1231/${c.repo}/actions/workflows/${c.file}` : '';
+  return { n: `${c.recentOk}/${c.recentN}`, txt, url, priv: !c.repo };
+};
+function verifyData(p) {
+  const L = LIVE[p.slug];
+  if (p.slug === 'sntry' && L) return { net: 'Monad mainnet · chain 143', items: SNTRY.contracts.map(([n, a]) => [n, a, SNTRY.explorer + a]),
+    nums: [[L.coins, 'coins launched through the factory contract', 'coins'], [`${Object.keys(L.code).length}/${SNTRY.contracts.length}`, 'core contracts deployed, with code on chain', 'code'], [L.block.toLocaleString('en-US'), 'Monad block at the snapshot', 'block']],
+    live: { k: 'evm', rpc: SNTRY.rpc, chain: SNTRY.chainId, call: [SNTRY.factory, SNTRY.countSel], addrs: SNTRY.contracts.map(c => c[1]) }, at: L.at };
+  if (p.slug === 'onair' && L) { const ex = Object.values(L.programs).filter(x => x.executable).length; return { net: 'Solana devnet', items: ONAIR.programs.map(([n, a]) => [n, a, ONAIR.explorer(a)]),
+    nums: [[`${ex}/${ONAIR.programs.length}`, 'Anchor programs deployed and executable', 'exec'], [L.proof24.capped ? '1,000+' : L.proof24.n.toLocaleString('en-US'), 'proof-program transactions in the 24 hours before the snapshot', 'p24'], [etTime(L.last, false), `latest transaction across the programs (${fmt(nyDate(L.last))})`, 'last']],
+    live: { k: 'sol', rpc: ONAIR.rpc, programs: ONAIR.programs.map(c => c[1]) }, at: L.at }; }
+  if (p.slug === 'lastword' && L) return { net: 'NEAR testnet', items: [['DMW contract', LASTWORD.account, LASTWORD.explorer]],
+    nums: [[L.hashMatches ? 'Match' : '—', 'the deployed code hash equals the published reproducible build', 'hash'], [L.fullAccessKeys, 'full-access keys: the contract is locked', 'keys'], [L.vaults, `vaults on the contract: ${Object.entries(L.states).map(([s, v]) => `${v} ${s.toLowerCase()}`).join(', ')}`, 'vaults']],
+    live: { k: 'near', rpc: LASTWORD.rpc, account: LASTWORD.account, hash: LASTWORD.publishedHash }, at: L.at };
+  if (p.slug === 'heirloom' && L) return { net: 'QoreChain testnet · chain 9800', items: [['QDMVault', HEIRLOOM.vault, HEIRLOOM.explorer]], exNote: 'On the explorer, switch the network to Testnet.',
+    nums: [[L.code.toLocaleString('en-US'), 'bytes of contract code at the vault address', 'code'], [L.vaults, 'vaults created (VaultCreated events)', 'vaults'], [L.deposits, 'deposits (Deposited events)', 'deposits']],
+    live: { k: 'evmh', rpc: HEIRLOOM.rpc, chain: HEIRLOOM.chainId, addr: HEIRLOOM.vault }, at: L.at };
+  return null;
+}
+function verifySec(p, n) {
+  const v = verifyData(p), ci = ciLine(p.slug), d = depth[p.slug];
+  if (!v && !ci) return '';
+  const nums = v ? v.nums.map(([val, lab, key]) => `<div><dt class="mono" data-v="${key}">${esc(String(val))}</dt><dd>${esc(lab)}</dd></div>`).join('') : '';
+  const addr = v ? `<ul class="addrs">${v.items.map(([n, a, u]) => `<li><span class="addr-n">${esc(n)}</span><a class="mono" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(a)}">${esc(short(a))} <span aria-hidden="true">↗</span></a><button type="button" class="copy" data-copy="${esc(a)}" aria-label="Copy ${esc(n)} address">${icoCopy}</button></li>`).join('')}</ul>${v.exNote ? `<p class="fine">${esc(v.exNote)}</p>` : ''}` : '';
+  const ev = [ci && `<li><b class="mono">${esc(ci.n)}</b><span>${esc(ci.txt)}.${ci.url ? ` <a href="${ci.url}" target="_blank" rel="noopener">See the runs ↗</a>` : ' Private repo: counts and dates only.'}</span></li>`, `<li><b class="mono">Tests</b><span>${esc(d.tests)}</span></li>`].filter(Boolean).join('');
+  return `<section class="cs-sec verify" id="verify" aria-labelledby="vf-h"${v ? ` data-live='${JSON.stringify(v.live).replace(/'/g, '&#39;')}'` : ''}><div class="wrap">
+${ch(n, 'verify', 'Check it yourself')}<h2 id="vf-h" class="h2">${v ? 'Don’t take my word for it.' : 'Evidence, not adjectives.'}</h2>
+<div class="vf-grid">${v ? `<div class="vf-chain"><p class="vf-net mono"><span class="live-dot" aria-hidden="true"></span>${esc(v.net)}</p><dl class="vf-nums">${nums}</dl>
+<div class="vf-act"><button type="button" class="btn btn-sm btn-ghost-inv" data-live-check>Check live now</button><p class="vf-status mono" data-live-status aria-live="polite">Snapshot read from the chain ${esc(etTime(v.at))}.</p></div>${addr}</div>` : ''}
+<div class="vf-ev"><p class="kicker mono">${v ? 'And in the code' : 'In the code'}</p><ul class="evidence">${ev}</ul>${!v ? `<p class="fine">${esc(p.name)} has no public chain address to check, so the evidence is its test suite and CI history. Try it live: <a href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.liveLabel)} ↗</a></p>` : ''}</div></div>
+</div></section>`;
+}
+function archDiagram(p) {
+  const n = p.arch.length, e = depth[p.slug]?.edges || [];
+  return `<ol class="arch" style="--n:${n}" aria-label="${esc(p.name)} architecture, in order">${p.arch.map(([t, items], i) => `<li class="arch-node"><span class="arch-dot" aria-hidden="true"></span><span class="arch-i mono">${pad2(i + 1)}</span><b>${esc(t)}</b>${items.map(x => `<span>${esc(x)}</span>`).join('')}${e[i] && i < n - 1 ? `<em class="arch-edge mono"><span aria-hidden="true">→ </span>${esc(e[i])}</em>` : ''}</li>`).join('')}</ol>`;
+}
+function deepSec(p, n, extra) {
+  const d = depth[p.slug]; if (!d) return '';
+  const c = d.hard.code;
+  return `<section class="cs-sec deep" id="deep" aria-labelledby="dp-h"><div class="wrap">
+${ch(n, 'deep', 'Under the hood')}<p class="kicker mono">The hardest problem</p><h2 id="dp-h" class="deep-t">${esc(d.hard.title)}</h2>
+<div class="deep-grid"><div class="deep-text"><p class="deep-k mono">Why it’s hard</p><p>${esc(d.hard.problem)}</p><p class="deep-k mono">How I solved it</p><ol class="deep-sol">${d.hard.solution.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
+<figure class="code"><figcaption class="mono"><span>${esc(c.file)}</span>${c.public ? `<a href="${c.url}" target="_blank" rel="noopener">View on GitHub ↗</a>` : '<span class="code-priv">Private repo · excerpt</span>'}</figcaption><div class="code-body">${CODE[p.slug]}</div></figure></div>
+<details class="more"><summary><span>Architecture, what’s built and the key decisions</span><i aria-hidden="true"></i></summary><div class="more-body">
+<h3 class="more-h">How it fits together</h3>${archDiagram(p)}
+<h3 class="more-h">What’s built</h3><ol class="built">${p.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol>
+${extra}
+<h3 class="more-h">Key decisions</h3><div class="decisions">${p.decisions.map(([t, dd]) => `<div class="decision"><h4>${esc(t)}</h4><p>${esc(dd)}</p></div>`).join('')}</div>
+</div></details>
+</div></section>`;
+}
+// One deck component for the home reel and the case-study walkthroughs: native horizontal scroll-snap,
+// one item per swipe (scroll-snap-stop: always), prev/next, a counter and segmented progress.
+const deck = ({ label, names, slides, kind, accents = [] }) => {
+  const n = slides.length;
+  return `<div class="deck deck-${kind}" data-deck>
+<div class="wrap deck-bar"><p class="deck-count mono" aria-hidden="true"><b data-cur>01</b> / ${pad2(n)} <span class="deck-name" data-name>${esc(names[0])}</span></p>
+<div class="deck-nav"><button type="button" class="deck-btn" data-step="-1" aria-label="Previous" aria-disabled="true">${icoL}</button><button type="button" class="deck-btn" data-step="1" aria-label="Next">${icon.right}</button></div></div>
+<div class="deck-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(label)}">${slides.map((h, k) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${n}: ${esc(names[k])}"${accents[k] ? ` style="--acc:${accents[k]}"` : ''}>${h}</div>`).join('')}</div>
+<ol class="wrap deck-dots" aria-label="Jump to">${names.map((nm, k) => `<li><button type="button" data-go="${k}" aria-label="${esc(nm)}"${k ? '' : ' aria-current="true"'}${accents[k] ? ` style="--acc:${accents[k]}"` : ''}><i></i></button></li>`).join('')}</ol>
+</div>`;
+};
+const chip = (p) => {
+  const L = LIVE[p.slug]; if (!L) return '';
+  const t = { sntry: () => `${L.coins} coins launched on Monad mainnet`, onair: () => `${Object.values(L.programs).filter(x => x.executable).length} of 7 programs live on Solana devnet`, lastword: () => L.hashMatches && !L.fullAccessKeys ? 'Locked contract, matches its published build' : '', heirloom: () => `${L.vaults} vaults, ${L.deposits} deposits on QoreChain testnet` }[p.slug];
+  const s = t && t(); return s ? `<p class="rs-chip mono"><span class="live-dot" aria-hidden="true"></span>${esc(s)} <span class="rs-chip-d">· read ${fmt(nyDate(L.at))}</span></p>` : '';
+};
+function reel(rel) {
+  const n = projects.length;
+  const slides = projects.map((p, i) => `<article class="rs" aria-labelledby="rs-${p.slug}">
+<div class="rs-media">${devPhone(p.slug, rel, `${p.name} on a phone`, { sizes: '(min-width:960px) 280px, 36vw' })}</div>
+<div class="rs-top"><p class="rs-n mono">${esc(catShort(p))}</p><h3 class="rs-name" id="rs-${p.slug}"><a href="${rel}work/${p.slug}/" data-vt="${p.slug}">${esc(p.name)}</a></h3>${recogPills(p)}</div>
+<div class="rs-body"><p class="rs-line">${esc(p.card)}</p>${chip(p)}
+<dl class="rs-facts">${p.facts.slice(0, 2).map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+<a class="rs-go" href="${rel}work/${p.slug}/" data-vt="${p.slug}">Go deeper on ${esc(p.name)} ${icon.right}</a></div></article>`);
+  return `<section class="reel" id="work" aria-labelledby="wk">
+<div class="wrap reel-head">${ch('02', 'proof', 'Selected work')}<h2 id="wk" class="reel-h">Seven products, each with a live link.</h2><p class="reel-sub">Swipe, or use the arrows. Case studies go deeper: screen recordings, the hardest problem with its code, and on-chain numbers you can check.</p></div>
+${deck({ label: 'Seven products', names: projects.map(p => p.name), slides, kind: 'reel', accents: projects.map(p => p.accent) })}
+<div class="wrap reel-all"><a class="link-arrow" href="${rel}work/">Compare all ${n} side by side ${icon.right}</a></div>
+</section>`;
+}
+function thinkSec(rel, n = '03', big = false) {
+  return `<section class="think${big ? ' think-big' : ''}" id="think" aria-labelledby="th-h"><div class="wrap">
+${ch(n, 'think', 'How I think')}<h2 id="th-h" class="think-h">Four rules behind every build.</h2>
+<ol class="rules">${principles.map((r, i) => `<li class="rule"><span class="rule-dot" aria-hidden="true"></span><p class="rule-k mono">${pad2(i + 1)} · ${esc(r.k)}</p><h3 class="rule-t">${esc(r.t)}</h3><p class="rule-d">${esc(r.d)}</p><ul class="rule-ev">${r.ev.map(([nm, slug, txt]) => `<li><a href="${rel}work/${slug}/#deep">${esc(nm)}</a> ${esc(txt)}.</li>`).join('')}</ul></li>`).join('')}</ol>
+</div></section>`;
 }
 
 // ---- write ----
@@ -725,6 +824,8 @@ fs.copyFileSync('src/static/app.js', path.join(ROOT, 'assets', 'app.js'));
 for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'fonts'))) fs.rmSync(path.join(ROOT, 'assets', 'fonts', f));
 for (const f of ['bricolage-sub.woff2', 'jbmono-sub.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
+fs.mkdirSync(path.join(ROOT, 'assets', 'walk'), { recursive: true });
+for (const f of fs.readdirSync('src/static/walk')) fs.copyFileSync(`src/static/walk/${f}`, path.join(ROOT, 'assets', 'walk', f));
 for (const f of fs.readdirSync('src/static/img320').filter(f => f.endsWith('.webp'))) fs.copyFileSync(`src/static/img320/${f}`, path.join(ROOT, 'assets', 'img', f));
 fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#121014"/><circle cx="14" cy="32" r="5" fill="#2b3bff"/><text x="38" y="41" font-family="monospace" font-weight="700" font-size="22" text-anchor="middle" fill="#eeeae2">AG</text></svg>`);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index());

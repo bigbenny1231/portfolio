@@ -49,38 +49,81 @@
   const bar = $('.progress i');
   if (bar && !CSS.supports('animation-timeline: scroll()')) tasks.push(() => bar.style.setProperty('--sp', (scrollY / Math.max(1, de.scrollHeight - innerHeight)).toFixed(4)));
 
-  // pinned sequences (home reel, case-study walkthrough)
-  const loadImg = im => { if (im && !im.getAttribute('src') && im.dataset.src) { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; } };
-  $$('.reel,.walk').forEach(sec => {
-    const steps = $$('.rs,.ws', sec), ticks = $$('[data-go]', sec), n = steps.length;
-    let cur = -1;
-    const pinned = !reduce && n > 1 && CSS.supports('position', 'sticky');
-    const show = k => {
-      if (k === cur) return; cur = k;
-      steps.forEach((s, j) => { const on = j === k; s.classList.toggle('on', on); if (pinned) { s.inert = !on; on ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true'); } });
-      ticks.forEach((t, j) => { t.parentElement.classList.toggle('on', j === k); t.setAttribute('aria-current', j === k ? 'true' : 'false'); });
-      [k, k + 1].forEach(j => steps[j] && $$('img[data-src]', steps[j]).forEach(loadImg));
+  // decks: native scroll-snap carousels. The browser does the swiping (one item per swipe via
+  // scroll-snap-stop: always); this only syncs the counter, progress and buttons, and steps on tap or arrow keys.
+  $$('[data-deck]').forEach(dk => {
+    const tr = $('.deck-track', dk), sl = $$('.slide', tr), dots = $$('[data-go]', dk), n = sl.length;
+    const prev = $('[data-step="-1"]', dk), next = $('[data-step="1"]', dk), cur = $('[data-cur]', dk), nm = $('[data-name]', dk);
+    const names = dots.map(d => d.getAttribute('aria-label'));
+    let k = -1, raf = 0;
+    const padL = () => parseFloat(getComputedStyle(tr).scrollPaddingLeft) || 0;
+    const maxX = () => tr.scrollWidth - tr.clientWidth;
+    const posOf = i => Math.min(maxX(), Math.max(0, sl[i].offsetLeft - padL()));
+    const idx = () => {
+      const x = tr.scrollLeft; if (x >= maxX() - 2) return n - 1;
+      let best = 0, bd = Infinity; sl.forEach((s, i) => { const d = Math.abs(posOf(i) - x); if (d < bd) { bd = d; best = i; } }); return best;
     };
-    if (!pinned) { $$('img[data-src]', sec).forEach(im => { im.loading = 'lazy'; loadImg(im); }); ticks.forEach(t => t.closest('ol').hidden = true); steps.forEach(s => s.classList.add('on')); return; }
-    sec.classList.add('pinned');
-    show(0);
-    tasks.push(vh => {
-      const r = sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) return;
-      const p = clamp(-r.top / Math.max(1, r.height - vh));
-      const f = p * n, k = Math.min(n - 1, Math.floor(f));
-      show(k);
-      steps[k].style.setProperty('--lp', clamp(f - k).toFixed(3));
+    const set = i => {
+      if (i === k) return; k = i;
+      cur.textContent = String(i + 1).padStart(2, '0'); if (nm) nm.textContent = names[i];
+      dots.forEach((d, j) => { d.setAttribute('aria-current', j === i ? 'true' : 'false'); d.parentElement.classList.toggle('past', j < i); });
+      prev.setAttribute('aria-disabled', String(i === 0)); next.setAttribute('aria-disabled', String(i === n - 1));
+    };
+    const go = i => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: posOf(i), behavior: reduce ? 'auto' : 'smooth' }); };
+    // Touch: one item per swipe, always. The track is pan-y for touch (vertical swipes scroll the page
+    // natively); a horizontal drag follows the finger 1:1 and on release moves to the neighbour, never further.
+    // Trackpad, keyboard, buttons and no-JS keep native scroll-snap.
+    let drag = null, settle = 0, swallow = false;
+    const release = () => { clearTimeout(settle); settle = setTimeout(() => tr.classList.remove('dragging'), 520); };
+    tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, s: tr.scrollLeft, t: performance.now(), k: k < 0 ? idx() : k, on: false, lx: e.clientX, lt: performance.now(), v: 0 }; });
+    tr.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag.on = true; clearTimeout(settle); tr.classList.add('dragging'); try { tr.setPointerCapture(e.pointerId); } catch {} } else return; }
+      const now = performance.now(); if (now > drag.lt) { drag.v = (e.clientX - drag.lx) / (now - drag.lt); drag.lx = e.clientX; drag.lt = now; }
+      const lo = posOf(Math.max(0, drag.k - 1)), hi = posOf(Math.min(n - 1, drag.k + 1));
+      tr.scrollLeft = Math.min(hi, Math.max(lo, drag.s - dx));
     });
-    ticks.forEach((t, j) => t.addEventListener('click', () => {
-      const top = sec.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + (j + 0.5) / n * (sec.offsetHeight - innerHeight), behavior: reduce ? 'auto' : 'smooth' });
-    }));
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; if (!d.on) return;
+      swallow = true; setTimeout(() => { swallow = false; }, 60);
+      const dx = e.clientX - d.x, w = sl[d.k].offsetWidth || tr.clientWidth;
+      const step = e.type === 'pointercancel' ? 0 : (dx < -w * 0.18 || d.v < -0.35) ? 1 : (dx > w * 0.18 || d.v > 0.35) ? -1 : 0;
+      go(d.k + step); release();
+    };
+    tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
+    tr.addEventListener('click', e => { if (swallow) { e.preventDefault(); e.stopPropagation(); } }, true);
+    tr.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => set(idx())); }, { passive: true });
+    prev.addEventListener('click', () => go(k - 1)); next.addEventListener('click', () => go(k + 1));
+    dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
+    tr.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(k + (e.key === 'ArrowRight' ? 1 : -1)); } });
+    addEventListener('resize', () => { const i = k; k = -1; set(i < 0 ? 0 : i); });
+    set(0);
   });
-  // pinned stages change page height after the browser's initial hash jump: re-land on the target
-  if (location.hash.length > 1 && $('.pinned')) {
-    const fix = () => { let t = null; try { t = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} if (t && Math.abs(t.getBoundingClientRect().top) > 4) t.scrollIntoView({ block: 'start', behavior: 'instant' }); };
-    requestAnimationFrame(fix); addEventListener('load', () => setTimeout(fix, 50), { once: true });
+  // the voice orb steps aside whenever anything clickable is under it: an IntersectionObserver whose
+  // root is shrunk to the orb's own footprint (+8px) watches every link, button and field
+  const fab = $('.agent-fab');
+  if (fab && 'IntersectionObserver' in window) {
+    const CL = 'a,button,input,textarea,select,summary,label,[role="button"]';
+    const under = new Set(); let io = null;
+    const arm = () => {
+      if (io) io.disconnect(); under.clear(); fab.classList.remove('away');
+      const f = fab.getBoundingClientRect(); if (!f.width) return;
+      const m = 8, px = v => `${-Math.max(0, Math.round(v))}px`;
+      io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? under.add(e.target) : under.delete(e.target)); fab.classList.toggle('away', under.size > 0); },
+        { rootMargin: `${px(f.top - m)} ${px(innerWidth - f.right - m)} ${px(innerHeight - f.bottom - m)} ${px(f.left - m)}` });
+      $$(CL).forEach(el => { if (el !== fab && !fab.contains(el) && !el.contains(fab)) io.observe(el); });
+    };
+    arm(); let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(arm, 150); }); addEventListener('load', arm);
+    $$('details').forEach(d => d.addEventListener('toggle', () => setTimeout(arm, 50)));
+  }
+  // content above a #target can still settle after the browser's first jump: re-land once on load
+  if (location.hash.length > 1) {
+    let moved = false; const mark = () => { moved = true; };
+    addEventListener('touchstart', mark, { once: true, passive: true }); addEventListener('wheel', mark, { once: true, passive: true }); addEventListener('keydown', mark, { once: true });
+    const fix = () => { if (moved) return; let t = null; try { t = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} if (t && Math.abs(t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0)) > 4) t.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    requestAnimationFrame(fix); addEventListener('load', () => setTimeout(fix, 60), { once: true });
   }
   // cross-document view transition: the clicked phone becomes the case-study phone
   $$('[data-vt]').forEach(a => a.addEventListener('click', () => {
@@ -261,6 +304,77 @@
   const vids = $$('video[data-autoplay]');
   if (!reduce) { const vio = new IntersectionObserver(es => es.forEach(e => { const vv = e.target; if (e.isIntersecting) { if (!vv.src && vv.dataset.src) vv.src = vv.dataset.src; vv.play().catch(() => {}); } else vv.pause(); }), { threshold: .3 }); vids.forEach(vv => vio.observe(vv)); }
   else vids.forEach(vv => { vv.controls = true; if (vv.dataset.src) vv.src = vv.dataset.src; });
+  // recorded walkthroughs: play in view (unless reduced motion), chapters seek, a toggle pauses
+  $$('.run').forEach(run => {
+    const v = $('video.rec', run), chs = $$('[data-t]', run), bar = $('.run-bar', run), media = $('.run-media', run);
+    if (!v) return;
+    v.controls = false;
+    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'rec-toggle';
+    const ico = { play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' };
+    const sync = () => { const p = v.paused; tg.innerHTML = p ? ico.play : ico.pause; tg.setAttribute('aria-label', p ? 'Play the recording' : 'Pause the recording'); };
+    let userPaused = false;
+    tg.addEventListener('click', () => { if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    $('.dev-screen', media).appendChild(tg);
+    chs.forEach(b => b.addEventListener('click', () => { userPaused = false; const t = +b.dataset.t; const seek = () => { v.currentTime = t; v.play().catch(() => {}); }; if (v.readyState >= 1) seek(); else { v.preload = 'auto'; v.addEventListener('loadedmetadata', seek, { once: true }); v.load(); } }));
+    v.addEventListener('timeupdate', () => {
+      if (bar && v.duration) bar.style.setProperty('--p', (v.currentTime / v.duration).toFixed(3));
+      let on = 0; chs.forEach((b, i) => { if (v.currentTime + .05 >= +b.dataset.t) on = i; });
+      chs.forEach((b, i) => b.setAttribute('aria-current', String(i === on)));
+    });
+    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!userPaused) v.play().catch(() => {}); } else v.pause(); }), { threshold: .45 }).observe(v);
+  });
+  // copy buttons
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.classList.add('done'); const l = b.getAttribute('aria-label'); b.setAttribute('aria-label', 'Copied'); setTimeout(() => { b.classList.remove('done'); b.setAttribute('aria-label', l); }, 1600); } catch {}
+  }));
+  // "Check live now": read the same numbers straight from the chain, in this browser
+  $$('[data-live]').forEach(sec => {
+    let cfg; try { cfg = JSON.parse(sec.dataset.live); } catch { return; }
+    const btn = $('[data-live-check]', sec), st = $('[data-live-status]', sec);
+    const put = (key, val) => { const el = $(`[data-v="${key}"]`, sec); if (el && val != null) { el.textContent = val; el.classList.remove('upd'); void el.offsetWidth; el.classList.add('upd'); } };
+    const rpc = async (method, params) => {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 9000);
+      try { const r = await fetch(cfg.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: ac.signal }); const j = await r.json(); if (j.error) throw new Error(j.error.message || 'rpc error'); return j.result; } finally { clearTimeout(t); }
+    };
+    const ago = s => { const m = Math.round((Date.now() / 1000 - s) / 60); return m < 1 ? 'under a minute ago' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+    const checks = {
+      evm: async () => {
+        if (parseInt(await rpc('eth_chainId', []), 16) !== cfg.chain) throw new Error('wrong chain');
+        const [b, c, ...codes] = await Promise.all([rpc('eth_blockNumber', []), rpc('eth_call', [{ to: cfg.call[0], data: cfg.call[1] }, 'latest']), ...cfg.addrs.map(a => rpc('eth_getCode', [a, 'latest']))]);
+        put('block', parseInt(b, 16).toLocaleString('en-US')); put('coins', Number(BigInt(c)).toLocaleString('en-US')); put('code', `${codes.filter(x => x && x.length > 4).length}/${cfg.addrs.length}`);
+        return `Read live from Monad mainnet just now, block ${parseInt(b, 16).toLocaleString('en-US')}.`;
+      },
+      sol: async () => {
+        const accs = await rpc('getMultipleAccounts', [cfg.programs, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]);
+        put('exec', `${accs.value.filter(a => a && a.executable).length}/${cfg.programs.length}`);
+        const sigs = await Promise.all(cfg.programs.map(p => rpc('getSignaturesForAddress', [p, { limit: 1 }])));
+        const last = Math.max(...sigs.map(s => (s[0] && s[0].blockTime) || 0));
+        if (last) put('last', ago(last));
+        return `Read live from Solana devnet just now.${last ? ` Latest program transaction ${ago(last)}.` : ''}`;
+      },
+      near: async () => {
+        const acc = await rpc('query', { request_type: 'view_account', finality: 'final', account_id: cfg.account });
+        const keys = await rpc('query', { request_type: 'view_access_key_list', finality: 'final', account_id: cfg.account });
+        put('hash', acc.code_hash === cfg.hash ? 'Match' : 'Changed'); put('keys', keys.keys.filter(k => k.access_key.permission === 'FullAccess').length);
+        const r = await rpc('query', { request_type: 'call_function', finality: 'final', account_id: cfg.account, method_name: 'get_vaults', args_base64: btoa(JSON.stringify({ from_index: 0, limit: 200 })) });
+        const vs = JSON.parse(new TextDecoder().decode(new Uint8Array(r.result))); put('vaults', vs.length);
+        return `Read live from NEAR testnet just now: code hash ${acc.code_hash.slice(0, 8)}…`;
+      },
+      evmh: async () => {
+        if (parseInt(await rpc('eth_chainId', []), 16) !== cfg.chain) throw new Error('wrong chain');
+        const [b, code] = await Promise.all([rpc('eth_blockNumber', []), rpc('eth_getCode', [cfg.addr, 'latest'])]);
+        put('code', ((code.length - 2) / 2).toLocaleString('en-US'));
+        return `Read live from QoreChain testnet just now, block ${parseInt(b, 16).toLocaleString('en-US')}. Vault and deposit counts are from the snapshot (they need a full log scan).`;
+      },
+    };
+    btn && btn.addEventListener('click', async () => {
+      btn.disabled = true; st.className = 'vf-status mono'; st.textContent = 'Asking the chain…';
+      try { st.textContent = await checks[cfg.k](); st.classList.add('ok'); }
+      catch (e) { st.textContent = 'The public RPC didn’t answer just now, so the numbers above are the last snapshot. Try again, or open the explorer links below.'; st.classList.add('err'); }
+      finally { btn.disabled = false; }
+    });
+  });
 
   // ---- ship log: filter day list, jump from heatmap / months ----
   const logRoot = $('.daylog');
@@ -398,12 +512,18 @@
     if (kind === 'oath-table') {
       const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
       const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-      let seed = '', rolls = [];
+      let seed = '', seedB = null, rolls = [];
       const cEl = q('[data-commit]'), die = q('.tv-die'), dEl = q('[data-die]'), rEl = q('[data-rolls]'), vEl = q('[data-verify]');
-      const fresh = async () => { reset0(); seed = hex(crypto.getRandomValues(new Uint8Array(16))); rolls = []; cEl.textContent = (await sha(seed)).slice(0, 32) + '…'; dEl.textContent = 'd20'; rEl.textContent = 'No rolls yet'; vEl.textContent = ''; vEl.className = 'mono tv-verify'; step(0); };
-      const rollOf = async k => parseInt((await sha(seed + ':' + k)).slice(0, 8), 16) % 20 + 1;
+      const shaB = async b => hex(await crypto.subtle.digest('SHA-256', b));
+      const fresh = async () => { reset0(); seedB = crypto.getRandomValues(new Uint8Array(32)); seed = hex(seedB); rolls = []; cEl.textContent = (await shaB(seedB)).slice(0, 32) + '…'; dEl.textContent = 'd20'; rEl.textContent = 'No rolls yet'; vEl.textContent = ''; vEl.className = 'mono tv-verify'; step(0); };
+      // same algorithm as Oath Table's lib/dice-core.ts: HMAC-SHA256(seed, "seq:index:attempt"), rejection sampling
+      const rollOf = async (k, sides = 20) => {
+        const key = await crypto.subtle.importKey('raw', seedB, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const limit = 2 ** 32 - (2 ** 32 % sides);
+        for (let a = 0; ; a++) { const d = new DataView(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${k}:0:${a}`))); const x = d.getUint32(0); if (x < limit) return 1 + (x % sides); }
+      };
       act('roll', async () => { if (!seed || !crypto.subtle) return; const r = await rollOf(rolls.length); rolls.push(r); dEl.textContent = r; die.classList.remove('spin'); void die.offsetWidth; if (!reduce) die.classList.add('spin'); rEl.textContent = 'Rolls: ' + rolls.join(', '); step(1); });
-      act('verify', async () => { if (!seed) return; const c = await sha(seed); const re = []; for (let k = 0; k < rolls.length; k++) re.push(await rollOf(k)); const ok = c.startsWith(cEl.textContent.slice(0, 32)) && re.join() === rolls.join(); vEl.textContent = `Seed ${seed.slice(0, 16)}… revealed. Fingerprint matches, ${rolls.length} roll${rolls.length === 1 ? '' : 's'} recomputed: ${ok ? '✓ verified' : '✗ mismatch'}`; vEl.className = 'mono tv-verify' + (ok ? ' ok' : ''); step(2); later(allDone, 400); });
+      act('verify', async () => { if (!seed) return; const c = await shaB(seedB); const re = []; for (let k = 0; k < rolls.length; k++) re.push(await rollOf(k)); const ok = c.startsWith(cEl.textContent.slice(0, 32)) && re.join() === rolls.join(); vEl.textContent = `Seed ${seed.slice(0, 16)}… revealed. Fingerprint matches, ${rolls.length} roll${rolls.length === 1 ? '' : 's'} recomputed: ${ok ? '✓ verified' : '✗ mismatch'}`; vEl.className = 'mono tv-verify' + (ok ? ' ok' : ''); step(2); later(allDone, 400); });
       act('reset', fresh);
       if (crypto.subtle) fresh(); else cEl.textContent = 'needs a secure (https) page';
     }

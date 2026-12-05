@@ -1,5 +1,6 @@
 import { site, projects, offers, categories, sntryEngine, process as steps, faq, about, capabilities } from './data.mjs';
 import fs from 'fs';
+import { depth, principles } from './depth.mjs';
 const price = site.prices?.default || 'Fixed quote after a scoping call';
 let t = `ANDREW GARRETSON — PORTFOLIO KNOWLEDGE BASE\n\n${about.body.join(' ')}\nHe designs and builds installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, from first call to a live link. ${site.availability}. GitHub: ${site.github}.\n\nOnly facts in this document are true. Do not invent clients, users, revenue, prices, testimonials or metrics. Prices are not public: "${price}".\n\nCAPABILITY GROUPS\n` + categories.map(c => `- ${c.label}: ${c.blurb}`).join('\n') + `\n\nPROJECTS (${projects.length})\n`;
 for (const p of projects) {
@@ -11,4 +12,7 @@ t += `\n\nHOW WORKING WITH ANDREW WORKS\n` + steps.map(([a, b], i) => `${i + 1}.
 t += `\n\nOFFERS (${price})\n` + offers.map(o => `- ${o.name}: ${o.pitch} Includes: ${o.outcomes.join('; ')}. ${o.proof}`).join('\n');
 t += `\n\nFAQ\n` + faq.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n');
 t += `\n\nHOW TO HIRE ANDREW: Point visitors to the "Start a project" page (bigbenny1231.github.io/portfolio/contact/, also the button in the top menu on every page); it has two options: (A) a four-step project brief (what, when, budget, idea) that opens a prefilled X DM, and (B) a scoping-call request where they pick weekdays and a time of day in Eastern Time, also sent as a prefilled X DM; Andrew replies to confirm a time. There is no booking calendar. Ask them to describe the idea, deadline and budget range. On the home page, the "What I can build for you" planner lets them tap words to shape a plan and then prefills the brief.\n`;
+t += `\n\nHOW ANDREW THINKS (four rules)\n` + principles.map(r => `- ${r.k}: ${r.t} ${r.d} Examples: ${r.ev.map(([n, , x]) => `${n} ${x}`).join('; ')}.`).join('\n');
+t += `\n\nTHE HARDEST PROBLEM IN EACH PROJECT (each case study shows the real code under "Under the hood")\n` + Object.entries(depth).map(([slug, d]) => `- ${projects.find(p => p.slug === slug).name}: ${d.hard.title} Why it is hard: ${d.hard.problem} How it was solved: ${d.hard.solution.join(' ')} Tests: ${d.tests}`).join('\n');
+try { const L = JSON.parse(fs.readFileSync('research/live-data.json', 'utf8')); t += `\n\nLIVE ON-CHAIN NUMBERS (read Dec 5, 2026; each case study has a "Check live now" button and explorer links): Sntry.Fun ${L.sntry.coins} coins launched on Monad mainnet; Onair 7 of 7 Solana devnet programs executable; LastWord contract code matches its published reproducible build, 0 full-access keys, ${L.lastword.vaults} vaults; Heirloom ${L.heirloom.vaults} vaults and ${L.heirloom.deposits} deposits on QoreChain testnet.`; } catch {}
 fs.writeFileSync('research/kb.txt', t); console.log(t.length);
