@@ -1,0 +1,33 @@
+import { chromium } from 'playwright'; import fs from 'fs';
+import { projects } from './data.mjs';
+const man = JSON.parse(fs.readFileSync('src/manifest.json','utf8'));
+const stats = JSON.parse(fs.readFileSync('research/build-stats.json','utf8'));
+fs.mkdirSync('site/og',{recursive:true});
+const css = `@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap');
+body{margin:0;width:1200px;height:630px;background:#0b0b10;color:#f4f1ea;font-family:Inter;overflow:hidden;position:relative}
+.g{position:absolute;inset:0}.t{position:absolute;left:64px;top:60px;width:560px}
+.k{font:500 18px 'JetBrains Mono';color:#a9a6b5;letter-spacing:.04em;text-transform:uppercase}
+h1{font:400 112px/.9 'Instrument Serif';margin:22px 0 20px;letter-spacing:-.03em}h1 em{color:#ff6a3d}
+p{font-size:26px;line-height:1.3;color:#d8d5de;margin:0}
+.pill{display:inline-block;margin-top:26px;font:500 18px 'JetBrains Mono';padding:10px 16px;border-radius:999px;border:1px solid #34344a}
+.f{position:absolute;left:64px;bottom:44px;font:500 18px 'JetBrains Mono';color:#76748a;display:flex;align-items:center;gap:12px}
+.m{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#ff6a3d,#ffd166);color:#0b0b10;display:grid;place-items:center;font-weight:700}
+.shot{position:absolute;right:-60px;top:70px;width:560px;border-radius:14px;overflow:hidden;border:1px solid #34344a;box-shadow:0 40px 80px rgba(0,0,0,.7);transform:rotate(-3deg)}
+.ph{position:absolute;right:300px;top:250px;width:170px;aspect-ratio:390/844;border-radius:26px;padding:6px;background:#2a2a36;box-shadow:0 30px 60px rgba(0,0,0,.8);transform:rotate(5deg)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:20px}`;
+const img = (e) => { const w = Object.keys(e).map(Number).sort((a,b)=>b-a)[0]; return 'file://'+process.cwd()+'/site/assets/img/'+e[w][0]; };
+const pages = [{ og:'home', accent:'#ff6a3d', html:`<div class="t" style="width:640px"><div class="k">Andrew Garretson · Solo product engineer</div><h1>I ship complete products. <em>Solo.</em> Fast.</h1><p>8 products · ${stats.total.toLocaleString()} commits since June · Monad, Solana, NEAR, QoreChain</p></div>
+<div class="ph" style="right:250px;top:120px;transform:rotate(-8deg)"><img src="${img(man['onair'].phone)}"></div><div class="ph" style="right:100px;top:90px;transform:rotate(0)"><img src="${img(man['oath-table'].phone)}"></div><div class="ph" style="right:-40px;top:130px;transform:rotate(8deg)"><img src="${img(man['heirloom'].phone)}"></div>` },
+ ...projects.map(p => ({ og:p.slug, accent:p.accent, html:`<div class="shot"><img src="${img(man[p.slug].card)}" style="width:100%"></div><div class="ph"><img src="${img(man[p.slug].phone)}"></div><div class="t"><div class="k">Case study</div><h1>${p.name}</h1><p>${p.tagline}</p><span class="pill">● ${p.status.label}</span></div>` }))];
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome' });
+const pg = await b.newPage({ viewport:{ width:1200, height:630 } });
+for (const x of pages) {
+  await pg.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="g" style="background:radial-gradient(700px 420px at 85% 10%,${x.accent}44,transparent 70%)"></div>${x.html}<div class="f"><span class="m">AG</span>bigbenny1231.github.io/portfolio</div></body></html>`, { waitUntil:'networkidle' });
+  await pg.waitForTimeout(400);
+  await pg.screenshot({ path:`site/og/${x.og}.png` });
+}
+// apple touch icon
+await pg.setViewportSize({ width:180, height:180 });
+await pg.setContent(`<body style="margin:0;width:180px;height:180px;display:grid;place-items:center;background:linear-gradient(135deg,#ff6a3d,#ffd166);font:700 64px monospace;color:#0b0b10">AG</body>`);
+await pg.screenshot({ path:'site/assets/apple-touch-icon.png' });
+await b.close(); console.log('og done', pages.length);

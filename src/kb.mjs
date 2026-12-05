@@ -1,0 +1,8 @@
+import { site, projects, offers, categories } from './data.mjs';
+import fs from 'fs';
+let t = `ANDREW GARRETSON — PORTFOLIO KNOWLEDGE BASE\n\nAndrew Garretson is a solo product engineer based in Michigan, USA. He designs, builds and ships complete products on his own, fast: smart contracts and dapps (Monad, Solana, NEAR, QoreChain), AI agents and voice, games, and consumer and business apps. He is available for consulting and side work. GitHub: ${site.github}.\n\nOnly facts in this document are true. Do not invent clients, users, revenue, prices, testimonials or metrics. Prices are not public: tell visitors to get in touch for a quote.\n\nCAPABILITY GROUPS\n` + categories.map(c=>`- ${c.label}: ${c.blurb}`).join('\n') + '\n\nPROJECTS\n';
+for (const p of projects) {
+  t += `\n## ${p.name}\nTagline: ${p.tagline}\nStatus: ${p.status.label}\nWhen: ${p.when}\nLive link: ${p.live}\n${p.x?`X account: @${p.x}\n`:''}${p.repo?`Code: ${p.repo}\n`:`Code: ${p.repoNote}\n`}Problem: ${p.problem}\nWhat Andrew built:\n${p.built.map(b=>'- '+b).join('\n')}\nStack: ${p.stack.join(', ')}\nKey facts: ${p.facts.map(f=>f.join(': ')).join('; ')}\n`;
+}
+t += `\nNOTE ON SNTRY.FUN AND APEX.FUN: apex.fun is the codebase (started Jan 9, 2026) that ships today as Sntry.Fun. The apex-fun-frontend.vercel.app deployment shows the Sntry.fun site.\n\nCONSULTING OFFERS (prices on request)\n` + offers.map(o=>`- ${o.name}: ${o.pitch} Outcomes: ${o.outcomes.join('; ')}. ${o.proof}`).join('\n') + `\n\nHOW TO HIRE ANDREW: Use the contact section of the portfolio site (Book a call / Email / X buttons). Ask visitors to describe their idea, deadline and budget range.\n`;
+fs.writeFileSync('../research/kb.txt', t); console.log(t.length);

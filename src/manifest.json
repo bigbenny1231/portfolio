@@ -1,0 +1,624 @@
+{
+ "sntry": {
+  "card": {
+   "1280": [
+    "mainnet-855a532e-1280.webp",
+    1200,
+    675
+   ],
+   "720": [
+    "mainnet-855a532e-720.webp",
+    720,
+    405
+   ]
+  },
+  "phone": {
+   "560": [
+    "sntry-welcome-m-c2658b6d-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "sntry-welcome-5fb5f888-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "sntry-welcome-5fb5f888-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "sntry-welcome-5fb5f888-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "sntry-welcome-5fb5f888-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Live site: the first-visit explainer every new wallet sees",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "1280": [
+      "v2-6736d7ce-1280.webp",
+      1200,
+      675
+     ],
+     "720": [
+      "v2-6736d7ce-720.webp",
+      720,
+      405
+     ]
+    },
+    "cap": "Sntry 2.0 launch graphic (@SntryFun)",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "1280": [
+      "more-than-chart-a2f0b458-1280.webp",
+      1200,
+      675
+     ],
+     "720": [
+      "more-than-chart-a2f0b458-720.webp",
+      720,
+      405
+     ]
+    },
+    "cap": "Creator tools graphic (@SntryFun)",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "sntry-welcome-m-c2658b6d-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: one person, one wallet, one badge",
+    "kind": "m"
+   }
+  ]
+ },
+ "apex-fun": {
+  "card": {
+   "1280": [
+    "apex-arch-c62ad25d-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "apex-arch-c62ad25d-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "sntry-welcome-m-c2658b6d-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "apex-arch-c62ad25d-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "apex-arch-c62ad25d-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "apex-arch-c62ad25d-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "apex-arch-c62ad25d-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Monorepo at a glance (figures from the README)",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "1280": [
+      "lp-burn-59912e05-1280.webp",
+      1200,
+      675
+     ],
+     "720": [
+      "lp-burn-59912e05-720.webp",
+      720,
+      405
+     ]
+    },
+    "cap": "The contract rules, as shown to users (@SntryFun)",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "1280": [
+      "apex-desktop-f943c84a-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "apex-desktop-f943c84a-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Live deployment: wallet-gated app shell",
+    "kind": "d"
+   }
+  ]
+ },
+ "onair": {
+  "card": {
+   "1280": [
+    "onair-desktop-61079e79-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "onair-desktop-61079e79-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "onair-mobile-e9e41e45-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "onair-desktop-61079e79-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "onair-desktop-61079e79-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "onair-room-desktop-4e607d39-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "onair-room-desktop-4e607d39-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Stream room: a live 30-second call",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "onair-room-mobile-4a08b4e3-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: call Yes or No, hold to confirm",
+    "kind": "m"
+   },
+   {
+    "img": {
+     "1280": [
+      "onair-desktop-2-71a26289-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "onair-desktop-2-71a26289-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Odds perps and markets",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "onair-mobile-2-5e7c7c4a-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: markets feed",
+    "kind": "m"
+   }
+  ],
+  "embed": "https://bigbenny1231.github.io/onair/?nosting"
+ },
+ "oath-table": {
+  "card": {
+   "1280": [
+    "oathtable-desktop-74871141-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "oathtable-desktop-74871141-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "oathtable-mobile-71cd078d-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "oathtable-desktop-74871141-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "oathtable-desktop-74871141-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "oathtable-desktop-2-01ab4b8f-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "oathtable-desktop-2-01ab4b8f-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Try one attack at the real table",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "oathtable-mobile-2-9bcb1091-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: one turn with the Herald",
+    "kind": "m"
+   },
+   {
+    "img": {
+     "560": [
+      "oathtable-mobile-71cd078d-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: save your seat",
+    "kind": "m"
+   }
+  ]
+ },
+ "heirloom": {
+  "card": {
+   "1280": [
+    "heirloom-desktop-c4676873-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "heirloom-desktop-c4676873-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "heirloom-mobile-755cc980-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "heirloom-desktop-c4676873-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "heirloom-desktop-c4676873-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "heirloom-desktop-2-102aaaba-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "heirloom-desktop-2-102aaaba-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Signature sizes to scale: one cell is one byte",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "heirloom-mobile-2-e7c6bdf2-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: the vault answers to a lattice",
+    "kind": "m"
+   },
+   {
+    "img": {
+     "560": [
+      "heirloom-mobile-755cc980-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: run Q-Day, no wallet",
+    "kind": "m"
+   }
+  ],
+  "embed": "https://heirloomqore.vercel.app/"
+ },
+ "lastword": {
+  "card": {
+   "1280": [
+    "lastword-desktop-457c79ba-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "lastword-desktop-457c79ba-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "lastword-mobile-052ae2bb-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "lastword-desktop-457c79ba-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "lastword-desktop-457c79ba-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "lastword-desktop-2-18d738e4-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "lastword-desktop-2-18d738e4-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Vault 4, replayed from the live testnet contract",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "lastword-mobile-2-1538ec72-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: try it with no wallet",
+    "kind": "m"
+   },
+   {
+    "img": {
+     "560": [
+      "lastword-mobile-052ae2bb-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: hold to stop your heartbeat",
+    "kind": "m"
+   }
+  ]
+ },
+ "driven-grow": {
+  "card": {
+   "1280": [
+    "drivengrow-desktop-de95763c-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "drivengrow-desktop-de95763c-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "drivengrow-mobile-282f7e16-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "drivengrow-desktop-de95763c-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "drivengrow-desktop-de95763c-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "drivengrow-desktop-de95763c-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "drivengrow-desktop-de95763c-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Invite-only sign-in (the app itself is private)",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "drivengrow-mobile-282f7e16-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: name, then PIN",
+    "kind": "m"
+   }
+  ]
+ },
+ "civicard": {
+  "card": {
+   "1280": [
+    "civicard-desktop-18f80613-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "civicard-desktop-18f80613-720.webp",
+    720,
+    450
+   ]
+  },
+  "phone": {
+   "560": [
+    "civicard-mobile-9b9fd39b-560.webp",
+    560,
+    1212
+   ]
+  },
+  "hero": {
+   "1280": [
+    "civicard-desktop-18f80613-1280.webp",
+    1280,
+    800
+   ],
+   "720": [
+    "civicard-desktop-18f80613-720.webp",
+    720,
+    450
+   ]
+  },
+  "gallery": [
+   {
+    "img": {
+     "1280": [
+      "civicard-desktop-2-232831a5-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "civicard-desktop-2-232831a5-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Profiles with vote and bill counts on record",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "civicard-mobile-2-4d517b57-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: start with a profile",
+    "kind": "m"
+   },
+   {
+    "img": {
+     "560": [
+      "civicard-person-mobile-bc92ab42-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: search by name or state",
+    "kind": "m"
+   }
+  ]
+ }
+}
