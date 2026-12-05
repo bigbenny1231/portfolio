@@ -4,16 +4,15 @@
  "otherN": 469,
  "activeDays": 202,
  "last30": 1239,
+ "last30Days": 30,
+ "weeksActive": 41,
+ "totalWeeks": 49,
  "longestStreak": 41,
  "from": "2026-01-01",
  "to": "2026-12-04",
  "perRepo": {
   "sntry": {
-   "n": 9,
-   "last": "2026-07-08T22:11:03Z"
-  },
-  "apex-fun": {
-   "n": 1417,
+   "n": 1426,
    "last": "2026-12-03T02:02:47Z"
   },
   "onair": {
@@ -42,15 +41,14 @@
   }
  },
  "perSlug": {
-  "sntry": 9,
-  "apex-fun": 1417,
+  "other": 469,
+  "sntry": 1426,
   "onair": 542,
   "oath-table": 999,
   "heirloom": 9,
   "lastword": 184,
   "driven-grow": 106,
-  "civicard": 52,
-  "other": 469
+  "civicard": 52
  },
  "monthly": {
   "2026-01": 178,

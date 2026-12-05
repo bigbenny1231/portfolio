@@ -15,10 +15,10 @@ p{font-size:26px;line-height:1.3;color:#d8d5de;margin:0}
 .shot{position:absolute;right:-60px;top:70px;width:560px;border-radius:14px;overflow:hidden;border:1px solid #34344a;box-shadow:0 40px 80px rgba(0,0,0,.7);transform:rotate(-3deg)}
 .ph{position:absolute;right:300px;top:250px;width:170px;aspect-ratio:390/844;border-radius:26px;padding:6px;background:#2a2a36;box-shadow:0 30px 60px rgba(0,0,0,.8);transform:rotate(5deg)}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:20px}`;
-const img = (e) => { const w = Object.keys(e).map(Number).sort((a,b)=>b-a)[0]; return 'file://'+process.cwd()+'/site/assets/img/'+e[w][0]; };
-const pages = [{ og:'home', accent:'#ff6a3d', html:`<div class="t" style="width:640px"><div class="k">Andrew Garretson · Solo product engineer</div><h1>I ship complete products. <em>Solo.</em> Fast.</h1><p>8 products · ${stats.total.toLocaleString()} commits in 2026 · Monad, Solana, NEAR, QoreChain</p></div>
+const img = (e) => { const w = Object.keys(e).map(Number).sort((a,b)=>b-a)[0]; return 'data:image/webp;base64,'+fs.readFileSync('site/assets/img/'+e[w][0]).toString('base64'); };
+const pages = [{ og:'home', accent:'#ff6a3d', html:`<div class="t" style="width:660px"><div class="k">Andrew Garretson · Michigan</div><h1 style="font-size:84px">I design and build complete apps, AI agents and games. <em>Fast.</em></h1><p>${projects.length} builds, each with a live link · ${stats.activeDays} days building in 2026</p></div>
 <div class="ph" style="right:250px;top:120px;transform:rotate(-8deg)"><img src="${img(man['onair'].phone)}"></div><div class="ph" style="right:100px;top:90px;transform:rotate(0)"><img src="${img(man['oath-table'].phone)}"></div><div class="ph" style="right:-40px;top:130px;transform:rotate(8deg)"><img src="${img(man['heirloom'].phone)}"></div>` },
- ...projects.map(p => ({ og:p.slug, accent:p.accent, html:`<div class="shot"><img src="${img(man[p.slug].card)}" style="width:100%"></div><div class="ph"><img src="${img(man[p.slug].phone)}"></div><div class="t"><div class="k">Case study</div><h1>${p.name}</h1><p>${p.tagline}</p><span class="pill">● ${p.status.label}</span></div>` }))];
+ ...projects.map(p => ({ og:p.slug, accent:p.accent, html:`<div class="shot"><img src="${img(man[p.slug].card)}" style="width:100%"></div><div class="ph"><img src="${img(man[p.slug].phone)}"></div><div class="t"><div class="k">Case study</div><h1>${p.name}</h1><p>${p.card || p.tagline}</p><span class="pill">● ${p.status.label}</span></div>` }))];
 const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome' });
 const pg = await b.newPage({ viewport:{ width:1200, height:630 } });
 for (const x of pages) {

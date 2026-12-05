@@ -45,14 +45,69 @@
     const img = btn.parentElement.querySelector('img'); if (img) img.replaceWith(f); else btn.parentElement.appendChild(f);
     btn.remove();
   }));
-  // open voice agent
-  document.querySelectorAll('[data-open-agent]').forEach(b => b.addEventListener('click', (e) => {
-    const w = document.querySelector('elevenlabs-convai');
-    if (!w) return;
-    e.preventDefault();
-    const root = w.shadowRoot; const btn = root && (root.querySelector('button[aria-label*="call" i], button[aria-label*="start" i]') || root.querySelector('button'));
-    if (btn) btn.click(); else w.scrollIntoView({ behavior: 'smooth' });
+  // voice agent: the ElevenLabs widget (~330 KB) loads only when someone asks for it
+  const AGENT = document.body.dataset.agent;
+  let agentP = null;
+  const loadAgent = () => {
+    if (agentP || !AGENT) return agentP;
+    agentP = new Promise((res, rej) => {
+      const w = document.createElement('elevenlabs-convai');
+      w.setAttribute('agent-id', AGENT);
+      w.setAttribute('variant', 'compact');
+      document.body.appendChild(w);
+      const sc = document.createElement('script');
+      sc.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed'; sc.async = true;
+      sc.onload = () => res(w); sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+    return agentP;
+  };
+  const openAgent = async (fab) => {
+    fab && fab.classList.add('is-loading');
+    try {
+      const w = await loadAgent();
+      document.documentElement.classList.add('agent-loaded');
+      const t0 = Date.now();
+      const tryOpen = () => {
+        const root = w.shadowRoot;
+        const btn = root && (root.querySelector('button[aria-label*="call" i], button[aria-label*="start" i], button[aria-label*="talk" i]') || root.querySelector('button'));
+        if (btn) btn.click(); else if (Date.now() - t0 < 8000) setTimeout(tryOpen, 150);
+      };
+      tryOpen();
+    } catch { location.hash = 'contact'; }
+    finally { fab && fab.classList.remove('is-loading'); }
+  };
+  document.querySelectorAll('[data-open-agent]').forEach(b => {
+    b.addEventListener('click', (e) => { e.preventDefault(); openAgent(document.querySelector('.agent-fab')); });
+    b.addEventListener('pointerenter', () => { /* warm the connection only */ if (!document.getElementById('el-pc')) { const l = document.createElement('link'); l.id = 'el-pc'; l.rel = 'preconnect'; l.href = 'https://unpkg.com'; document.head.appendChild(l); } }, { once: true });
+  });
+  // offer buttons preselect the brief
+  const need = document.querySelector('#brief select[name="need"]');
+  document.querySelectorAll('a[data-offer]').forEach(a => a.addEventListener('click', () => {
+    if (!need) return;
+    const opt = need.querySelector(`option[data-offer="${a.dataset.offer}"]`); if (opt) need.value = opt.value;
   }));
+  // project brief: opens a prefilled X DM (or email) — never a dead end
+  const brief = document.getElementById('brief');
+  if (brief) brief.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const via = (e.submitter && e.submitter.dataset.via) || 'x';
+    const f = new FormData(brief);
+    const v = k => (f.get(k) || '').toString().trim();
+    const lines = [`Hi Andrew, I found your portfolio.`];
+    if (v('name')) lines.push(`I'm ${v('name')}.`);
+    if (v('need')) lines.push(`Looking for: ${v('need')}`);
+    if (v('when')) lines.push(`Timeline: ${v('when')}`);
+    if (v('budget')) lines.push(`Budget: ${v('budget')}`);
+    lines.push(v('idea') ? `The idea: ${v('idea')}` : 'The idea: ');
+    const text = lines.join('\n');
+    const d = document.documentElement.dataset;
+    let url;
+    if (via === 'email' && brief.dataset.email) url = `mailto:${brief.dataset.email}?subject=${encodeURIComponent('Project inquiry' + (v('need') ? ': ' + v('need') : ''))}&body=${encodeURIComponent(text)}`;
+    else url = brief.dataset.xid ? `https://x.com/messages/compose?recipient_id=${brief.dataset.xid}&text=${encodeURIComponent(text)}` : brief.dataset.xurl;
+    if (url.startsWith('mailto:')) location.href = url; else window.open(url, '_blank', 'noopener');
+    const note = document.getElementById('brief-note'); if (note) note.textContent = 'Opened with your message filled in. Press send there to reach me.';
+  });
   // lazy videos play only in view
   const vids = document.querySelectorAll('video[data-autoplay]');
   if (!reduce) {
@@ -103,12 +158,15 @@
       return new Date(`${m}-01T12:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     };
     chips.forEach(c => c.addEventListener('click', () => { project = c.dataset.log; apply(); }));
+    const det = document.getElementById('daylog');
     monthBtns.forEach(b => b.addEventListener('click', () => {
       month = month === b.dataset.month ? null : b.dataset.month;
+      if (month && det) det.open = true;
       apply();
       if (month) logRoot.querySelector(`.log-month[data-month="${month}"]`)?.scrollIntoView({ block: 'nearest' });
     }));
     document.querySelectorAll('.heat i[data-day]').forEach(cell => cell.addEventListener('click', () => {
+      if (det) det.open = true;
       const day = logRoot.querySelector(`#log-${cell.dataset.day}`);
       if (!day || day.hidden) { project = 'all'; month = null; apply(); }
       document.querySelectorAll('.heat i.is-on, .log-day.is-on').forEach(el => el.classList.remove('is-on'));
