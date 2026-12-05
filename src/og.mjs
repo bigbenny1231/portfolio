@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'; import fs from 'fs';
-import { projects } from './data.mjs';
+import { projects, offers } from './data.mjs';
 const man = JSON.parse(fs.readFileSync('src/manifest.json','utf8'));
 const stats = JSON.parse(fs.readFileSync('research/build-stats.json','utf8'));
 fs.mkdirSync('site/og',{recursive:true});
@@ -16,8 +16,17 @@ p{font-size:26px;line-height:1.3;color:#d8d5de;margin:0}
 .ph{position:absolute;right:300px;top:250px;width:170px;aspect-ratio:390/844;border-radius:26px;padding:6px;background:#2a2a36;box-shadow:0 30px 60px rgba(0,0,0,.8);transform:rotate(5deg)}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:20px}`;
 const img = (e) => { const w = Object.keys(e).map(Number).sort((a,b)=>b-a)[0]; return 'data:image/webp;base64,'+fs.readFileSync('site/assets/img/'+e[w][0]).toString('base64'); };
+const days = JSON.parse(fs.readFileSync('research/commits-2026.json','utf8')).days;
+const heatArt = () => { const by = Object.fromEntries(days.map(d => [d.d, d.t])); const col = n => n === 0 ? '#1d1d28' : n < 4 ? '#5a2a1c' : n < 12 ? '#9a3f22' : n < 30 ? '#e1582f' : '#ffb08f'; let h = ''; const start = new Date('2026-06-28T12:00:00Z'); for (let i = 0; i < 23 * 7; i++) { const d = new Date(start); d.setUTCDate(d.getUTCDate() + i); const k = d.toISOString().slice(0, 10); h += `<i style="background:${k > stats.to ? 'transparent' : col(by[k] || 0)}"></i>`; } return `<div style="position:absolute;right:56px;top:150px;display:grid;grid-template-rows:repeat(7,18px);grid-auto-flow:column;grid-auto-columns:18px;gap:5px;transform:rotate(-3deg)">${h.replace(/<i /g, '<i style="border-radius:4px" ').replace(/style="border-radius:4px" style="/g, 'style="border-radius:4px;')}</div>`; };
 const pages = [{ og:'home', accent:'#ff6a3d', html:`<div class="t" style="width:660px"><div class="k">Andrew Garretson · Michigan</div><h1 style="font-size:84px">I design and build complete apps, AI agents and games. <em>Fast.</em></h1><p>${projects.length} products with live links · ${stats.activeDays} build days in 2026 · end-to-end ownership</p></div>
 <div class="ph" style="right:250px;top:120px;transform:rotate(-8deg)"><img src="${img(man['onair'].phone)}"></div><div class="ph" style="right:100px;top:90px;transform:rotate(0)"><img src="${img(man['oath-table'].phone)}"></div><div class="ph" style="right:-40px;top:130px;transform:rotate(8deg)"><img src="${img(man['heirloom'].phone)}"></div>` },
+ ...[
+  ['work', 'Work · Andrew Garretson', 'Seven products. <em>Ready to explore.</em>', `Installable web apps, AI and voice, games and Web3 · each with a live link`, ['sntry', 'civicard']],
+  ['services', 'Services · Andrew Garretson', 'What I can <em>build for you.</em>', `${offers.length} packages · fixed quote after a scoping call · weekly demos`, ['driven-grow', 'lastword']],
+  ['ship-log', 'Ship log 2026 · Andrew Garretson', 'Consistency <em>you can check.</em>', `${stats.activeDays} build days · ${stats.longestStreak}-day streak · ${stats.total.toLocaleString()} commits in 2026`, null],
+  ['about', 'About · Andrew Garretson', 'One builder, <em>start to finish.</em>', 'Michigan, USA · design, code, contracts and launch', ['oath-table', 'heirloom']],
+  ['contact', 'Start a project · Andrew Garretson', 'Let’s build <em>it.</em>', 'Tell me the idea, the timeline and a rough budget', ['onair', 'sntry']],
+].map(([og, k, h, p, shots]) => ({ og, accent: '#ff6a3d', html: `${shots ? `<div class="shot"><img src="${img(man[shots[0]].card)}" style="width:100%"></div><div class="ph"><img src="${img(man[shots[1]].phone)}"></div>` : heatArt()}<div class="t"><div class="k">${k}</div><h1 style="font-size:96px">${h}</h1><p>${p}</p></div>` })),
  ...projects.map(p => ({ og:p.slug, accent:p.accent, html:`<div class="shot"><img src="${img(man[p.slug].card)}" style="width:100%"></div><div class="ph"><img src="${img(man[p.slug].phone)}"></div><div class="t"><div class="k">Case study · Andrew Garretson</div><h1>${p.name}</h1><p>${p.card || p.tagline}</p><span class="pill">● ${p.status.label}</span></div>` }))];
 const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome' });
 const pg = await b.newPage({ viewport:{ width:1200, height:630 } });

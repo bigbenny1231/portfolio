@@ -1,5 +1,19 @@
 (() => {
   document.documentElement.classList.remove('no-js');
+  // old one-page anchors now live on their own pages
+  const moved = { capabilities: 'services/#capabilities', offers: 'services/#offers', process: 'services/#process', faq: 'services/#faq', contact: 'contact/', daylog: 'ship-log/#daylog' };
+  if (document.querySelector('main.home')) {
+    const h = location.hash.slice(1);
+    const to = moved[h] || (/^log-\d{4}-\d{2}-\d{2}$/.test(h) && 'ship-log/#' + h) || (/^work-\w+$/.test(h) && 'work/#' + h) || (/^offer-[\w-]+$/.test(h) && 'services/#' + h);
+    if (to) { location.replace(to); return; }
+  }
+  // mobile menu: close on pick, on Escape, or on a tap outside
+  const menu = document.querySelector('details.menu');
+  if (menu) {
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.open = false; }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+    document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // reveal on scroll
   const els = document.querySelectorAll('.rv');
@@ -22,7 +36,7 @@
     if (days <= 0) el.textContent = 'shipped today'; else if (days === 1) el.textContent = 'shipped yesterday';
   });
   // stagger reveals inside grids
-  document.querySelectorAll('.cards,.steps,.offers,.caps2,.standout,.decisions,.built,.arch').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i)));
+  document.querySelectorAll('.cards,.steps,.offers,.caps2,.standout,.decisions,.built,.arch,.bento').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i)));
   // count-up stats when the hero loads
   if (!reduce) document.querySelectorAll('[data-count]').forEach(el => {
     const to = +el.dataset.count; if (!(to > 9)) return;
@@ -31,7 +45,15 @@
     requestAnimationFrame(step);
   });
   // spotlight follows the pointer on cards (fine pointers only)
-  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) document.querySelectorAll('.card,.offer,.cap2,.so').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
+  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) document.querySelectorAll('.card,.offer,.cap2,.so,.tile').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
+  // project rail dots (phones)
+  const rail = document.querySelector('.tp-rail'), dots = document.querySelectorAll('.rail-dots i');
+  if (rail && dots.length) rail.addEventListener('scroll', () => {
+    const kids = rail.children; if (!kids.length) return;
+    const step = kids[1] ? kids[1].offsetLeft - kids[0].offsetLeft : rail.clientWidth;
+    let i = Math.round(rail.scrollLeft / step); if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) i = kids.length - 1;
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  }, { passive: true });
   // filters
   const chips = document.querySelectorAll('#work .chip[data-filter]');
   const cards = document.querySelectorAll('#work .card[data-cats]');
@@ -92,6 +114,8 @@
   });
   // offer buttons preselect the brief
   const need = document.querySelector('#brief select[name="need"]');
+  const pre = new URLSearchParams(location.search).get('offer');
+  if (need && pre) { const opt = need.querySelector(`option[data-offer="${CSS.escape(pre)}"]`); if (opt) need.value = opt.value; }
   document.querySelectorAll('a[data-offer]').forEach(a => a.addEventListener('click', () => {
     if (!need) return;
     const opt = need.querySelector(`option[data-offer="${a.dataset.offer}"]`); if (opt) need.value = opt.value;
@@ -168,6 +192,8 @@
     };
     chips.forEach(c => c.addEventListener('click', () => { project = c.dataset.log; apply(); }));
     const det = document.getElementById('daylog');
+    const lh = location.hash.slice(1);
+    if (det && (lh === 'daylog' || /^log-/.test(lh))) { det.open = true; const t = document.getElementById(lh); if (t) { t.classList.add('is-on'); setTimeout(() => t.scrollIntoView({ block: 'center' }), 60); } }
     monthBtns.forEach(b => b.addEventListener('click', () => {
       month = month === b.dataset.month ? null : b.dataset.month;
       if (month && det) det.open = true;

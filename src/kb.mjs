@@ -10,5 +10,5 @@ t += `\nWHAT ANDREW CAN BUILD FOR YOU\n` + capabilities.map(c => `- ${c.title}: 
 t += `\n\nHOW WORKING WITH ANDREW WORKS\n` + steps.map(([a, b], i) => `${i + 1}. ${a}: ${b}`).join('\n');
 t += `\n\nOFFERS (${price})\n` + offers.map(o => `- ${o.name}: ${o.pitch} Includes: ${o.outcomes.join('; ')}. ${o.proof}`).join('\n');
 t += `\n\nFAQ\n` + faq.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n');
-t += `\n\nHOW TO HIRE ANDREW: Point visitors to the "Start a project" form at the bottom of the portfolio site; it opens a prefilled message. Ask them to describe the idea, deadline and budget range.\n`;
+t += `\n\nHOW TO HIRE ANDREW: Point visitors to the "Start a project" page (bigbenny1231.github.io/portfolio/contact/, also the button in the top menu on every page); it opens a prefilled message. Ask them to describe the idea, deadline and budget range.\n`;
 fs.writeFileSync('research/kb.txt', t); console.log(t.length);

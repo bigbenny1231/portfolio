@@ -53,7 +53,7 @@ const baseProjects = [
     next: 'Sntry 2.0 shipped on Oct 27, 2026 with a full creator toolkit, and the platform is live on Monad mainnet. Follow @SntryFun for what’s next.',
     stack: ['Next.js', 'Solidity', 'Monad', 'wagmi / viem', 'Supabase', 'Envio indexer', 'AI agents', 'Claude plugin'],
     facts: [['Network', 'Monad mainnet'], ['Launched', 'Sntry 2.0, Oct 27, 2026'], ['Contracts', '55 on mainnet'], ['Security', 'On-chain rules + 9 AI agents']],
-    shot: 'sntry', video: 'sntry', cardCta: 'Live on mainnet', cardAlt: 'Sntry.Fun launch graphic: live on Monad mainnet', commitSlugs: ['apex-fun', 'sntry'],
+    shot: 'sntry', video: 'sntry', cardCta: 'Live on mainnet', cardAlt: 'Sntry 2.0 launch graphic (@SntryFun): now live', commitSlugs: ['apex-fun', 'sntry'],
   },
   {
     slug: 'onair', name: 'Onair', accent: '#ef4444',
