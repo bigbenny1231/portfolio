@@ -16,13 +16,22 @@
   });
   // heatmap: scroll to most recent
   document.querySelectorAll('.heat-scroll').forEach(s => s.scrollLeft = s.scrollWidth);
-  // relative "last shipped" times computed live
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  // "today"/"yesterday" for very recent commits; otherwise keep the date
   document.querySelectorAll('[data-ago]').forEach(el => {
-    const d = (Date.parse(el.dataset.ago) - Date.now()) / 864e5;
-    const days = Math.round(d);
-    el.textContent = Math.abs(days) < 1 ? 'last commit today' : 'last commit ' + rtf.format(days, 'day');
+    const days = Math.floor((Date.now() - Date.parse(el.dataset.ago)) / 864e5);
+    if (days <= 0) el.textContent = 'shipped today'; else if (days === 1) el.textContent = 'shipped yesterday';
   });
+  // stagger reveals inside grids
+  document.querySelectorAll('.cards,.steps,.offers,.caps2,.standout,.decisions,.built,.arch').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i)));
+  // count-up stats when the hero loads
+  if (!reduce) document.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count; if (!(to > 9)) return;
+    const t0 = performance.now(), dur = 1100;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  // spotlight follows the pointer on cards (fine pointers only)
+  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) document.querySelectorAll('.card,.offer,.cap2,.so').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
   // filters
   const chips = document.querySelectorAll('#work .chip[data-filter]');
   const cards = document.querySelectorAll('#work .card[data-cats]');

@@ -1,5 +1,5 @@
 import fs from 'fs'; import path from 'path';
-import { site, categories, projects, milestones, offers, sntryEngine, process as steps, faq, about } from './data.mjs';
+import { site, categories, projects, milestones, offers, sntryEngine, process as steps, faq, about, capabilities } from './data.mjs';
 const ROOT = path.resolve('site');
 const man = JSON.parse(fs.readFileSync('src/manifest.json', 'utf8'));
 const year = JSON.parse(fs.readFileSync('research/commits-2026.json', 'utf8'));
@@ -80,7 +80,7 @@ const barItems = [...projects.map(p => p.slug), 'other']
 const bars = barItems.map(({ slug, n, last, name, accent, href }) => {
   const tag = href ? 'a' : 'div';
   const extra = href ? `href="${href}"` : '';
-  return `<${tag} class="bar" ${extra}><span>${esc(name)}</span><span class="track"><span class="fill" style="--w:${(n / maxN).toFixed(3)};background:${accent}"></span></span><span class="n">${n.toLocaleString()}</span>${last ? `<span class="last" data-ago="${last}">last commit ${fmt(nyDate(last))}</span>` : ''}</${tag}>`;
+  return `<${tag} class="bar" ${extra}><span>${esc(name)}</span><span class="track"><span class="fill" style="--w:${(n / maxN).toFixed(3)};background:${accent}"></span></span><span class="n">${n.toLocaleString()}</span>${last ? `<span class="last" data-ago="${last}">latest commit ${fmt(nyDate(last))}</span>` : ''}</${tag}>`;
 }).join('');
 const logFilters = [
   ['all', 'All', total],
@@ -176,6 +176,12 @@ const foot = (rel) => `<footer><div class="wrap"><div><span class="mono-mark sm"
 ${site.elevenAgentId ? `<button type="button" class="agent-fab" data-open-agent aria-label="Ask my portfolio, a voice AI">${icon.mic}</button>` : ''}
 <script src="${rel}assets/app.js?v=${V}" defer></script></body></html>`;
 
+// ---- architecture diagram ----
+function archDiagram(p) {
+  const n = p.arch.length;
+  return `<div class="arch" style="--n:${n}" role="img" aria-label="${esc(p.name)} architecture: ${esc(p.arch.map(([t, items]) => `${t} (${items.join(', ')})`).join(', then '))}">${p.arch.map(([t, items], i) => `<div class="arch-node" style="--i:${i}"><span class="arch-i">${String(i + 1).padStart(2, '0')}</span><b>${esc(t)}</b>${items.map(x => `<span>${esc(x)}</span>`).join('')}</div>${i < n - 1 ? '<div class="arch-link" aria-hidden="true"><i></i></div>' : ''}`).join('')}</div>`;
+}
+
 // ---- card ----
 function card(p, rel, feature = false) {
   const m = man[p.slug];
@@ -184,18 +190,18 @@ function card(p, rel, feature = false) {
   return `<a class="card rv${feature ? ' card-feature' : ''}" href="${rel}work/${p.slug}/" data-cats="${p.cats.join(' ')}" style="--accent:${p.accent}">
 <div class="card-media"><div class="browser"><div class="bar3"><i></i><i></i><i></i></div>${d}</div><div class="phone">${ph}</div><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div>
 <div class="card-body"><h3>${esc(p.name)}</h3><p class="plain">${esc(p.card)}</p>
-${feature ? `<p class="card-extra">Includes the engine underneath: 78 Solidity contracts and a 9-agent AI security swarm.</p>` : ''}
+${feature ? `<p class="card-extra">Powered by its own engine: 78 Solidity contracts and a 9-agent AI security swarm.</p>` : ''}
 <div class="tags">${p.stack.slice(0, feature ? 6 : 4).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-<div class="card-foot"><span>Case study ${icon.right}</span><span>${esc(p.status.tone === 'live' ? 'Live link' : 'Try it')} ↗</span></div></div></a>`;
+<div class="card-foot"><span>Case study ${icon.right}</span><span>${esc(p.cardCta || 'Explore')} ↗</span></div></div></a>`;
 }
 
 // ---- index ----
 function index() {
   const rel = '';
-  const fan = ['onair', 'oath-table', 'heirloom'].map((s, i) => `<div class="phone p${i + 1}">${pic(man[s].phone, '(min-width:960px) 200px, 40vw', `${projects.find(p => p.slug === s).name} on a phone`, '', i === 1).html(rel)}</div>`).join('');
+  const fan = ['onair', 'oath-table', 'heirloom'].map((s, i) => `<div class="phone p${i + 1}">${pic(man[s].phone, '(min-width:960px) 200px, 40vw', `${projects.find(p => p.slug === s).name} on a phone`, '', i < 2).html(rel)}</div>`).join('');
   const counts = Object.fromEntries(categories.map(c => [c.id, projects.filter(p => p.cats.includes(c.id)).length]));
   const tl = milestones.map(([d, n, t]) => `<li class="${d > nyDate(BUILD.toISOString()) ? 'future' : ''}"><time datetime="${d}">${fmt(d)}</time><strong>${esc(n)}</strong> <span>${esc(t)}</span></li>`).join('');
-  const legend = [['live', 'Live', 'Running on a public URL'], ['test', 'Testnet / devnet', 'Real contracts, play money'], ['soon', 'Opening soon', 'Waitlist open'], ['beta', 'In development', 'Live, still being built']];
+  const legend = [['live', 'Live', 'In production on a public URL'], ['test', 'Live on testnet', 'Real contracts on a public network'], ['soon', 'Launching soon', 'Doors open Dec 11'], ['beta', 'Beta', 'Live with its first users']];
   const form = `<form class="brief" id="brief" novalidate data-xid="${esc(xUserId || '')}" data-xurl="${esc(xUrl)}" data-email="${esc(site.email || '')}">
 <div class="f2"><label>Your name<input name="name" autocomplete="name" placeholder="Jane from Acme"></label>
 <label>What do you need?<select name="need"><option value="">Pick one</option>${offers.map(o => `<option value="${esc(o.name)}" data-offer="${o.id}">${esc(o.name)}</option>`).join('')}<option>Something else</option></select></label></div>
@@ -203,44 +209,50 @@ function index() {
 <label><span>Budget <span class="opt">(optional)</span></span><input name="budget" placeholder="e.g. a rough range"></label></div>
 <label>The idea, in a few lines<textarea name="idea" rows="4" placeholder="What it should do, who it’s for, and any links."></textarea></label>
 <div class="brief-actions">${site.email ? `<button type="submit" class="btn btn-primary" data-via="email">${icon.mail} Send by email</button>` : ''}<button type="submit" class="btn ${site.email ? 'btn-ghost' : 'btn-primary'}" data-via="x">${icon.x} Send as a DM on X</button></div>
-<p class="fine" id="brief-note">Opens ${site.email ? 'your email app or ' : ''}X with your message filled in. Nothing is sent until you press send there.</p>
+<p class="fine" id="brief-note">Opens ${site.email ? 'your email app or ' : ''}X with your message ready to go. You stay in control: press send when it looks right.</p>
 </form>`;
   return head({ title: site.title, desc: site.description, rel, url: site.baseUrl + '/', og: 'home', extraHead: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.baseUrl + '/', homeLocation: { '@type': 'Place', name: site.location }, sameAs: [site.github, xUrl] })}</script>` }) + `
 <main id="main">
 <section class="hero" aria-labelledby="h"><div class="hero-glow" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow"><span class="dot" aria-hidden="true"></span>${esc(site.availability)} · Michigan, USA</p>
 <h1 id="h" class="display hero-title">I design and build complete apps, AI agents and games. <em>Fast.</em></h1>
-<p class="lede">Web and phone apps for businesses, AI and voice assistants, games and blockchain products. From the first call to a live link, one person handles the design, the code and the launch.</p>
+<p class="lede">Web and phone apps, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
 <div class="cta-row"><a class="btn btn-primary" href="#contact">Start a project ${icon.right}</a><a class="btn btn-ghost" href="#work">See the work</a></div>
-<p class="techline"><span>Built with</span> TypeScript · React &amp; Next.js · Supabase · Python · LiveKit · ElevenLabs · Solidity · Rust</p>
+<div class="marquee" aria-label="Built with TypeScript, React, Next.js, Supabase, Python, LiveKit, ElevenLabs, Solidity and Rust"><div class="marquee-track">${['TypeScript', 'React', 'Next.js', 'Supabase', 'Python', 'LiveKit', 'ElevenLabs', 'Claude', 'Solidity', 'Rust', 'Anchor', 'NEAR', 'three.js', 'Playwright'].map(t => `<span>${t}</span>`).join('').repeat(2)}</div></div>
 </div>
 <div class="fan">${fan}<span class="fan-tag">Onair · Oath Table · Heirloom, on a phone</span></div>
 </div>
 <div class="wrap"><div class="stats" role="list">
-<div class="stat" role="listitem"><b>${projects.length}</b><span>builds, each with a live link</span></div>
-<div class="stat" role="listitem"><b>6</b><span>new builds in 7 weeks</span><small>Oct 15 – Dec 4, 2026</small></div>
-<div class="stat" role="listitem"><b>${activeDays}</b><span>days building in 2026</span><small>${year.longestStreak}-day streak${streakIsCurrent ? ', still going' : ''}</small></div>
-<div class="stat" role="listitem"><b>4</b><span>kinds of work</span><small>Apps · AI · Games · Web3</small></div>
+<div class="stat" role="listitem"><b data-count="${projects.length}">${projects.length}</b><span>products shipped</span><small>Apps · AI · Games · Web3</small></div>
+<div class="stat" role="listitem"><b data-count="6">6</b><span>launched in 7 weeks</span><small>Oct 15 – Dec 4, 2026</small></div>
+<div class="stat" role="listitem"><b data-count="${activeDays}">${activeDays}</b><span>days shipping in 2026</span><small>Across ${weeksActive} of ${totalWeeks} weeks</small></div>
+<div class="stat" role="listitem"><b data-count="${year.longestStreak}">${year.longestStreak}</b><span>day shipping streak</span><small>${streakIsCurrent ? 'And counting' : 'Best run of 2026'}</small></div>
 </div></div></section>
 
 <section id="work" aria-labelledby="wk"><div class="wrap">
-<div class="sec-head"><div><p class="kicker">Selected work</p><h2 id="wk" class="h2">${projects.length === 7 ? 'Seven' : projects.length} builds. <em>Each with a live link.</em></h2></div>
-<p class="sec-sub">Filter by what you need built. Every case study says who it’s for, what I did, the key decisions and an honest status.</p></div>
+<div class="sec-head"><div><p class="kicker">Selected work</p><h2 id="wk" class="h2">Seven products. <em>Ready to explore.</em></h2></div>
+<p class="sec-sub">Filter by what you need built. Each case study walks through the challenge, the architecture, the key decisions and the results.</p></div>
 <div class="work-bar"><div class="filters" role="group" aria-label="Filter projects"><button class="chip" data-filter="all" aria-pressed="true">All <span class="c">${projects.length}</span></button>${categories.map(c => `<button class="chip" data-filter="${c.id}" aria-pressed="false">${esc(c.short)} <span class="c">${counts[c.id]}</span></button>`).join('')}</div>
 <ul class="legend-row" aria-label="What the status labels mean">${legend.map(([t, l, d]) => `<li><span class="pill ${t}">${l}</span><span>${d}</span></li>`).join('')}</ul></div>
 <p id="filter-status" class="sr" aria-live="polite"></p>
 <div class="cards">${projects.map((p, i) => card(p, rel, i === 0)).join('')}</div>
 </div></section>
 
+<section id="capabilities" aria-labelledby="cp"><div class="wrap">
+<div class="sec-head"><div><p class="kicker">Capabilities</p><h2 id="cp" class="h2">What I can <em>build for you.</em></h2></div>
+<p class="sec-sub">Real outcomes, each one already proven in a shipped product.</p></div>
+<div class="caps2">${capabilities.map((c, i) => `<article class="cap2 rv" style="--d:${i}"><span class="cap-n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p><div class="cap-proof">${c.proof.map(sl => { const pp = projects.find(p => p.slug === sl); return `<a href="work/${sl}/" style="--accent:${pp.accent}"><i aria-hidden="true"></i>${esc(pp.name)}</a>`; }).join('')}</div></article>`).join('')}</div>
+</div></section>
+
 <section id="process" class="process-sec" aria-labelledby="pr"><div class="wrap">
 <div class="sec-head"><div><p class="kicker">How working with me works</p><h2 id="pr" class="h2">Four steps. <em>No surprises.</em></h2></div>
-<p class="sec-sub">You always know what’s being built, what it costs and when you’ll see it.</p></div>
+<p class="sec-sub">You always know what’s being built, what it costs and when you’ll see it next.</p></div>
 <ol class="steps">${steps.map(([t, d], i) => `<li class="step rv"><span class="step-n">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
 </div></section>
 
 <section id="offers" aria-labelledby="of"><div class="wrap">
 <div class="sec-head"><div><p class="kicker">Work with me</p><h2 id="of" class="h2">Pick a starting point. <em>Or bring your own.</em></h2></div>
-<p class="sec-sub">Each package ends with a live link, and you own all the code. Not sure which fits? Tell me the idea and the deadline.</p></div>
+<p class="sec-sub">Every package ends with a live link and code you own. Have something different in mind? Tell me the idea and the deadline.</p></div>
 <div class="offers">${offers.map((o, i) => `<article class="offer rv${i < 2 ? ' offer-lead' : ''}"><h3>${esc(o.name)}</h3><p class="pitch">${esc(o.pitch)}</p><ul>${o.outcomes.map(x => `<li>${icon.check}<span>${esc(x)}</span></li>`).join('')}</ul><p class="proof">${o.proofLinks.reduce((h, sl) => { const n = projects.find(p => p.slug === sl).name; return h.replace(esc(n), `<a href="work/${sl}/">${esc(n)}</a>`); }, esc(o.proof))}</p><div class="offer-foot"><span class="price">${esc(priceFor(o.id))}</span><a class="btn btn-sm btn-ghost" href="#contact" data-offer="${o.id}">Start this ${icon.right}</a></div></article>`).join('')}</div>
 </div></section>
 
@@ -254,7 +266,7 @@ ${about.body.map(b => `<p class="about-p">${esc(b)}</p>`).join('')}
 
 <section id="shiplog" aria-labelledby="sl"><div class="wrap">
 <div class="sec-head"><div><p class="kicker">Ship log · 2026</p><h2 id="sl" class="h2">Consistency <em>you can check.</em></h2></div>
-<p class="sec-sub">Every square is a day I committed code in 2026, counted from my GitHub in Eastern Time. Showing up week after week matters more than any single number. Private repos appear only as counts and dates.</p></div>
+<p class="sec-sub">Every square is a day of shipping in 2026, straight from my GitHub, in Eastern Time. Week after week, the work keeps landing. Private repos show as counts and dates.</p></div>
 <div class="log rv">
 <div class="log-facts" role="list">
   <div role="listitem"><b>${activeDays}</b><span>active days in 2026</span></div>
@@ -283,19 +295,19 @@ ${about.body.map(b => `<p class="about-p">${esc(b)}</p>`).join('')}
 
 ${site.elevenAgentId ? `<section id="ask" aria-labelledby="ak" class="ask-sec"><div class="wrap"><div class="ask rv">
 <div><p class="kicker">Ask my portfolio</p><h2 id="ak" class="h2" style="margin:12px 0 16px">Talk to my work.</h2>
-<p class="lede" style="margin-bottom:8px">A voice AI that knows these projects. Describe what you want built and it points you to the closest thing I’ve shipped.</p>
+<p class="lede" style="margin-bottom:8px">A voice guide that knows every project here. Describe what you want built and it points you to the closest thing I’ve shipped.</p>
 <ul class="prompts" aria-label="Things to ask"><li>“Have you built a staff app?”</li><li>“Have you built voice AI?”</li><li>“What does testnet mean?”</li><li>“I need an MVP in two weeks.”</li></ul>
-<button type="button" class="btn btn-primary" data-open-agent>${icon.mic} Start a voice chat</button><p class="fine">Loads only when you tap. Voice or text, built with ElevenLabs Agents. It’s an AI and can be wrong; conversations may be recorded by the provider.</p>
+<button type="button" class="btn btn-primary" data-open-agent>${icon.mic} Start a voice chat</button><p class="fine">Loads on tap to keep this page fast. Voice or text, powered by ElevenLabs Agents; conversations may be recorded by ElevenLabs.</p>
 </div><div class="orb" aria-hidden="true"></div></div></div></section>` : ''}
 
 <section id="faq" aria-labelledby="fq"><div class="wrap faq-wrap">
-<div><p class="kicker">FAQ</p><h2 id="fq" class="h2" style="margin-top:12px">Straight <em>answers.</em></h2><p class="sec-sub" style="margin-top:16px">Anything else? Ask in your message; I reply to every one.</p></div>
+<div><p class="kicker">FAQ</p><h2 id="fq" class="h2" style="margin-top:12px">Straight <em>answers.</em></h2><p class="sec-sub" style="margin-top:16px">Anything else? Ask in your message and I’ll answer it.</p></div>
 <div class="faq">${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}<span class="plus" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('')}</div>
 </div></section>
 
 <section id="contact" class="contact" aria-labelledby="ct"><div class="wrap"><div class="contact-card rv">
 <div class="contact-copy"><p class="kicker">Start a project</p><h2 id="ct" class="display contact-title">Let’s build <em>it.</em></h2>
-<p class="lede">Tell me what you want built, when you need it and roughly what you can spend. I’ll reply with a plan and the closest thing I’ve already shipped.</p>
+<p class="lede">Tell me what you want to build, when you need it and a rough budget. I’ll come back with a plan and the closest thing I’ve already shipped.</p>
 <p class="avail"><span class="dot" aria-hidden="true"></span>${esc(site.availability)}</p>
 <div class="direct"><p class="kicker" style="margin-bottom:12px">Or reach me directly</p><div class="cta-row">${contactButtons(rel, { ghost: true })}<a class="btn btn-sm btn-ghost" href="${site.github}" target="_blank" rel="noopener">${icon.gh} GitHub</a></div></div></div>
 ${form}
@@ -316,7 +328,7 @@ function caseStudy(p, i) {
   const gd = m.gallery.filter(g => g.kind === 'd'), gm = m.gallery.filter(g => g.kind !== 'd');
   const gallery = (gd.length ? `<div class="gal-d${gd.length % 2 ? ' odd' : ''}">${gd.map(g => fig(g, '(min-width:820px) 440px, 100vw')).join('')}</div>` : '') + (gm.length ? `<div class="gal-m">${gm.map(g => fig(g, '(min-width:820px) 220px, 45vw')).join('')}</div>` : '');
   const video = fs.existsSync(`site/assets/video/${p.video}.mp4`) && p.video ? `<div class="block"><h2>In motion</h2><div class="vid"><video muted loop playsinline preload="none" data-autoplay data-src="${rel}assets/video/${p.video}.mp4" poster="${rel}assets/video/${p.video}.jpg" width="960" height="540" aria-label="${esc(p.name)} launch clip"></video></div><p class="fine">10-second launch clip made for ${p.x ? '@' + p.x : 'the project'} on X.</p></div>` : '';
-  const links = [[`Try it live`, p.live], ...(p.extraLinks || []), ...(p.x ? [[`@${p.x} on X`, `https://x.com/${p.x}`]] : []), ...(p.repo ? [['Source code', p.repo]] : [])];
+  const links = [[p.ctaLabel || 'Try it live', p.live], ...(p.extraLinks || []), ...(p.x ? [[`@${p.x} on X`, `https://x.com/${p.x}`]] : []), ...(p.repo ? [['Source code', p.repo]] : [])];
   const r = perRepo[p.slug];
   let engine = '';
   if (p.slug === 'sntry') {
@@ -326,9 +338,9 @@ function caseStudy(p, i) {
 <dl class="facts mini">${sntryEngine.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 <ol class="built">${sntryEngine.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol>
 <div class="tags" style="margin-top:16px">${sntryEngine.stack.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-<div class="gallery engine-gallery">${eg}</div><p class="fine">Figures from the private repo’s README. The engine repo is called apex.fun; it ships as Sntry.Fun.</p></div>`;
+<div class="gallery engine-gallery">${eg}</div><p class="fine">Figures from the engine’s README. The engine (apex.fun) ships as Sntry.Fun.</p></div>`;
   }
-  return head({ title: `${p.name} — case study · Andrew Garretson`, desc: `${p.what} ${p.status.label}. Built by Andrew Garretson.`, rel, url: `${site.baseUrl}/work/${p.slug}/`, og: p.slug, accent: p.accent }) + `
+  return head({ title: `${p.name} — case study · Andrew Garretson`, desc: `${p.card} Built end to end by Andrew Garretson.`, rel, url: `${site.baseUrl}/work/${p.slug}/`, og: p.slug, accent: p.accent }) + `
 <main id="main" style="--accent:${p.accent}">
 <section class="cs-hero"><div class="hero-glow" aria-hidden="true" style="background:radial-gradient(600px 360px at 75% 20%,color-mix(in srgb,${p.accent} 30%,transparent),transparent 70%)"></div><div class="wrap">
 <p class="crumbs"><a href="${rel}#work">← All work</a> <span aria-hidden="true">/</span> ${esc(p.cats.map(c => categories.find(x => x.id === c).short).join(' · '))}</p>
@@ -336,27 +348,29 @@ function caseStudy(p, i) {
 <h1 class="cs-title">${esc(p.name)}</h1>
 <p class="lede">${esc(p.tagline)}</p>
 <div class="wwho"><div><span class="k">What it is</span><p>${esc(p.what)}</p></div><div><span class="k">Who it’s for</span><p>${esc(p.who)}</p></div></div>
-<div class="cta-row"><a class="btn btn-primary" href="${esc(p.live)}" target="_blank" rel="noopener">Try it live ${icon.arrow}</a>${p.x ? `<a class="btn btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>` : ''}${p.repo ? `<a class="btn btn-ghost" href="${p.repo}" target="_blank" rel="noopener">${icon.gh} Code</a>` : ''}</div>
+<div class="cta-row"><a class="btn btn-primary" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.ctaLabel || 'Try it live')} ${icon.arrow}</a>${p.x ? `<a class="btn btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>` : ''}${p.repo ? `<a class="btn btn-ghost" href="${p.repo}" target="_blank" rel="noopener">${icon.gh} Code</a>` : ''}</div>
 <dl class="facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 <div class="showcase"><div class="browser-lg"><div class="bar3"><i></i><i></i><i></i><span>${esc(p.liveLabel)}</span></div>${heroImg}</div>${phone}</div>
 </div></section>
 <div class="wrap"><div class="cs-body">
 <aside class="cs-side" aria-label="Project details">
 <div><h2 class="side-h">My role</h2><div>${esc(p.role)}</div></div>
-<div><h2 class="side-h">Timeline</h2><div>${esc(p.when)}</div>${r && r.last ? `<div class="fine" data-ago="${r.last}" style="margin-top:4px">last commit ${fmt(nyDate(r.last))}</div>` : ''}</div>
+<div><h2 class="side-h">Timeline</h2><div>${esc(p.when)}</div>${r && r.last ? `<div class="fine" data-ago="${r.last}" style="margin-top:4px">latest commit ${fmt(nyDate(r.last))}</div>` : ''}</div>
 <div><h2 class="side-h">Stack</h2><div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>
 <div><h2 class="side-h">Links</h2><div class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(l)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div></div>
 <div><h2 class="side-h">Code</h2><div class="fine" style="margin:0">${esc(p.repoNote)}</div></div>
 </aside>
 <div class="cs-main">
-<div class="block rv"><h2>The problem</h2><p>${esc(p.problem)}</p></div>
-<div class="block rv"><h2>What I built</h2><ol class="built">${p.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol></div>
+<div class="block rv cs-story"><div><p class="kicker">01 · The challenge</p><p class="story-p">${esc(p.problem)}</p></div><div><p class="kicker">02 · The approach</p><p class="story-p">${esc(p.approach)}</p></div></div>
+<div class="block rv"><p class="kicker">03 · Architecture</p><h2>How it fits together</h2>${archDiagram(p)}</div>
+<div class="block rv"><p class="kicker">04 · Standout features</p><h2>What I built</h2><ol class="built">${p.built.map(b => `<li>${esc(b)}</li>`).join('')}</ol></div>
+<div class="block rv"><p class="kicker">05 · Why it’s impressive</p><h2>The technical edge</h2><div class="standout">${p.standout.map(([t, d]) => `<div class="so"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div>
 ${engine}
-<div class="block rv"><h2>Key decisions</h2><div class="decisions">${p.decisions.map(([t, d]) => `<div class="decision"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div>
-<div class="block rv"><h2>Outcome &amp; status</h2><div class="outcome"><span class="pill ${p.status.tone}">${esc(p.status.label)}</span><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul></div></div>
+<div class="block rv"><p class="kicker">06 · Key decisions</p><h2>Smart calls</h2><div class="decisions">${p.decisions.map(([t, d]) => `<div class="decision"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div>
+<div class="block rv"><p class="kicker">07 · Results</p><h2>Where it stands</h2><div class="outcome"><span class="pill ${p.status.tone}">${esc(p.status.label)}</span><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div>
 ${video}
-<div class="block"><h2>Screens</h2><div class="gallery2">${gallery}</div><p class="fine">Screenshots of the live site taken ${fmt(nyDate(BUILD.toISOString()))} unless marked as a launch graphic.</p></div>
-<div class="block cs-cta rv"><h2>Want something like this?</h2><p>I can build you a product like ${esc(p.name)}: scoped, demoed weekly and shipped live. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' })}</div></div>
+<div class="block"><p class="kicker">Gallery</p><h2>Screens</h2><div class="gallery2">${gallery}</div><p class="fine">Captured from the live product on ${fmt(nyDate(BUILD.toISOString()))}. Launch graphics come from the project’s X account.</p></div>
+<div class="block cs-cta rv"><p class="kicker">Your turn</p><h2>Let’s build yours.</h2><p>Love what ${esc(p.name)} does? I can design, build and launch something like it for you, with weekly demos all the way. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' })}</div></div>
 <nav class="nextprev" aria-label="More projects"><a href="${rel}work/${prev.slug}/"><small>← Previous</small><b>${esc(prev.name)}</b></a><a href="${rel}work/${next.slug}/"><small>Next →</small><b>${esc(next.name)}</b></a></nav>
 </div></div></div>
 </main>` + foot(rel);
@@ -365,7 +379,8 @@ ${video}
 // ---- write ----
 fs.rmSync(path.join(ROOT, 'work', 'apex-fun'), { recursive: true, force: true });
 fs.mkdirSync(path.join(ROOT, 'assets', 'fonts'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8'));
+const minCss = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}').trim();
+fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8')));
 fs.copyFileSync('src/static/app.js', path.join(ROOT, 'assets', 'app.js'));
 for (const f of fs.readdirSync('src/static/fonts')) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
@@ -375,7 +390,7 @@ projects.forEach((p, i) => { const d = path.join(ROOT, 'work', p.slug); fs.mkdir
 // apex.fun now lives inside the Sntry case study
 fs.mkdirSync(path.join(ROOT, 'work', 'apex-fun'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'work', 'apex-fun', 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>apex.fun is now part of the Sntry.Fun case study</title><meta name="robots" content="noindex"><link rel="canonical" href="${site.baseUrl}/work/sntry/"><meta http-equiv="refresh" content="0; url=../sntry/#engine"><script>location.replace('../sntry/#engine')</script></head><body style="background:#0b0b10;color:#f4f1ea;font-family:system-ui;padding:40px"><p>apex.fun is the engine behind Sntry.Fun. <a style="color:#ffd166" href="../sntry/#engine">Read it in the Sntry.Fun case study →</a></p></body></html>`);
-fs.writeFileSync(path.join(ROOT, '404.html'), head({ title: 'Not found · Andrew Garretson', desc: site.description, rel: '/portfolio/', url: site.baseUrl + '/', og: 'home' }) + `<main id="main"><section class="contact"><div class="wrap" style="text-align:center"><p class="kicker">404</p><h1 class="display">Nothing shipped here.</h1><div class="cta-row" style="justify-content:center"><a class="btn btn-primary" href="/portfolio/">Back to the work</a></div></div></section></main>` + foot('/portfolio/'));
+fs.writeFileSync(path.join(ROOT, '404.html'), head({ title: 'Not found · Andrew Garretson', desc: site.description, rel: '/portfolio/', url: site.baseUrl + '/', og: 'home' }) + `<main id="main"><section class="contact"><div class="wrap" style="text-align:center"><p class="kicker">404</p><h1 class="display">Wrong turn. <em>Great work ahead.</em></h1><div class="cta-row" style="justify-content:center"><a class="btn btn-primary" href="/portfolio/">Explore the work</a></div></div></section></main>` + foot('/portfolio/'));
 fs.writeFileSync(path.join(ROOT, '.nojekyll'), '');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...projects.map(p => `/work/${p.slug}/`)].map(u => `<url><loc>${site.baseUrl}${u}</loc></url>`).join('')}</urlset>`);

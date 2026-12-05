@@ -262,6 +262,17 @@
     },
     "cap": "Phone: markets feed",
     "kind": "m"
+   },
+   {
+    "img": {
+     "560": [
+      "onair-coins-m-b9de4cdc-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: back the creators you watch with show coins",
+    "kind": "m"
    }
   ],
   "embed": "https://bigbenny1231.github.io/onair/?nosting"
@@ -336,6 +347,22 @@
     },
     "cap": "Phone: save your seat",
     "kind": "m"
+   },
+   {
+    "img": {
+     "1280": [
+      "oath-home-d2-8ee890f6-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "oath-home-d2-8ee890f6-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Three ways to fill a table",
+    "kind": "d"
    }
   ]
  },
@@ -483,6 +510,33 @@
     },
     "cap": "Phone: hold to stop your heartbeat",
     "kind": "m"
+   },
+   {
+    "img": {
+     "1280": [
+      "lastword-try-4e9e4a1d-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "lastword-try-4e9e4a1d-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Guest run: a whole estate in three minutes, wallet-free",
+    "kind": "d"
+   },
+   {
+    "img": {
+     "560": [
+      "lastword-app-m-2a13eaea-560.webp",
+      560,
+      1212
+     ]
+    },
+    "cap": "Phone: the live vault register on NEAR testnet",
+    "kind": "m"
    }
   ]
  },
@@ -618,6 +672,22 @@
     },
     "cap": "Phone: search by name or state",
     "kind": "m"
+   },
+   {
+    "img": {
+     "1280": [
+      "civicard-method-36a78d3a-1280.webp",
+      1280,
+      800
+     ],
+     "720": [
+      "civicard-method-36a78d3a-720.webp",
+      720,
+      450
+     ]
+    },
+    "cap": "Method: every fact traced to an official source",
+    "kind": "d"
    }
   ]
  }

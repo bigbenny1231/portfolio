@@ -1,18 +1,210 @@
 {
-  "sntry": {"card":"/workspace/sntry-refs/mainnet.jpg","phone":"shots/sntry-welcome-m.png","hero":"shots/sntry-welcome.png",
-    "gallery":[["shots/sntry-welcome.png","Live site: the first-visit explainer every new wallet sees","d"],["/workspace/sntry-refs/v2.jpg","Sntry 2.0 launch graphic (@SntryFun)","d"],["/workspace/sntry-refs/more-than-chart.jpg","Creator tools graphic (@SntryFun)","d"],["shots/sntry-welcome-m.png","Phone: one person, one wallet, one badge","m"]]},
-  "apex-fun": {"card":"shots/apex-arch.png","phone":"shots/sntry-welcome-m.png","hero":"shots/apex-arch.png",
-    "gallery":[["shots/apex-arch.png","Monorepo at a glance (figures from the README)","d"],["/workspace/sntry-refs/lp-burn.jpg","The contract rules, as shown to users (@SntryFun)","d"],["shots/apex-desktop.png","Live deployment: wallet-gated app shell","d"]]},
-  "onair": {"card":"shots/onair-desktop.png","phone":"shots/onair-mobile.png","hero":"shots/onair-desktop.png","embed":"https://bigbenny1231.github.io/onair/?nosting",
-    "gallery":[["shots/onair-room-desktop.png","Stream room: a live 30-second call","d"],["shots/onair-room-mobile.png","Phone: call Yes or No, hold to confirm","m"],["shots/onair-desktop-2.png","Odds perps and markets","d"],["shots/onair-mobile-2.png","Phone: markets feed","m"]]},
-  "oath-table": {"card":"shots/oathtable-desktop.png","phone":"shots/oathtable-mobile.png","hero":"shots/oathtable-desktop.png",
-    "gallery":[["shots/oathtable-desktop-2.png","Try one attack at the real table","d"],["shots/oathtable-mobile-2.png","Phone: one turn with the Herald","m"],["shots/oathtable-mobile.png","Phone: save your seat","m"]]},
-  "heirloom": {"card":"shots/heirloom-desktop.png","phone":"shots/heirloom-mobile.png","hero":"shots/heirloom-desktop.png","embed":"https://heirloomqore.vercel.app/",
-    "gallery":[["shots/heirloom-desktop-2.png","Signature sizes to scale: one cell is one byte","d"],["shots/heirloom-mobile-2.png","Phone: the vault answers to a lattice","m"],["shots/heirloom-mobile.png","Phone: run Q-Day, no wallet","m"]]},
-  "lastword": {"card":"shots/lastword-desktop.png","phone":"shots/lastword-mobile.png","hero":"shots/lastword-desktop.png",
-    "gallery":[["shots/lastword-desktop-2.png","Vault 4, replayed from the live testnet contract","d"],["shots/lastword-mobile-2.png","Phone: try it with no wallet","m"],["shots/lastword-mobile.png","Phone: hold to stop your heartbeat","m"]]},
-  "driven-grow": {"card":"shots/drivengrow-desktop.png","phone":"shots/drivengrow-mobile.png","hero":"shots/drivengrow-desktop.png",
-    "gallery":[["shots/drivengrow-desktop.png","Invite-only sign-in (the app itself is private)","d"],["shots/drivengrow-mobile.png","Phone: name, then PIN","m"]]},
-  "civicard": {"card":"shots/civicard-desktop.png","phone":"shots/civicard-mobile.png","hero":"shots/civicard-desktop.png",
-    "gallery":[["shots/civicard-desktop-2.png","Profiles with vote and bill counts on record","d"],["shots/civicard-mobile-2.png","Phone: start with a profile","m"],["shots/civicard-person-mobile.png","Phone: search by name or state","m"]]}
+ "sntry": {
+  "card": "/workspace/sntry-refs/mainnet.jpg",
+  "phone": "shots/sntry-welcome-m.png",
+  "hero": "shots/sntry-welcome.png",
+  "gallery": [
+   [
+    "shots/sntry-welcome.png",
+    "Live site: the first-visit explainer every new wallet sees",
+    "d"
+   ],
+   [
+    "/workspace/sntry-refs/v2.jpg",
+    "Sntry 2.0 launch graphic (@SntryFun)",
+    "d"
+   ],
+   [
+    "/workspace/sntry-refs/more-than-chart.jpg",
+    "Creator tools graphic (@SntryFun)",
+    "d"
+   ],
+   [
+    "shots/sntry-welcome-m.png",
+    "Phone: one person, one wallet, one badge",
+    "m"
+   ]
+  ]
+ },
+ "apex-fun": {
+  "card": "shots/apex-arch.png",
+  "phone": "shots/sntry-welcome-m.png",
+  "hero": "shots/apex-arch.png",
+  "gallery": [
+   [
+    "shots/apex-arch.png",
+    "Monorepo at a glance (figures from the README)",
+    "d"
+   ],
+   [
+    "/workspace/sntry-refs/lp-burn.jpg",
+    "The contract rules, as shown to users (@SntryFun)",
+    "d"
+   ],
+   [
+    "shots/apex-desktop.png",
+    "Live deployment: wallet-gated app shell",
+    "d"
+   ]
+  ]
+ },
+ "onair": {
+  "card": "shots/onair-desktop.png",
+  "phone": "shots/onair-mobile.png",
+  "hero": "shots/onair-desktop.png",
+  "embed": "https://bigbenny1231.github.io/onair/?nosting",
+  "gallery": [
+   [
+    "shots/onair-room-desktop.png",
+    "Stream room: a live 30-second call",
+    "d"
+   ],
+   [
+    "shots/onair-room-mobile.png",
+    "Phone: call Yes or No, hold to confirm",
+    "m"
+   ],
+   [
+    "shots/onair-desktop-2.png",
+    "Odds perps and markets",
+    "d"
+   ],
+   [
+    "shots/onair-mobile-2.png",
+    "Phone: markets feed",
+    "m"
+   ],
+   [
+    "shots/extra/onair-coins-m.png",
+    "Phone: back the creators you watch with show coins",
+    "m"
+   ]
+  ]
+ },
+ "oath-table": {
+  "card": "shots/oathtable-desktop.png",
+  "phone": "shots/oathtable-mobile.png",
+  "hero": "shots/oathtable-desktop.png",
+  "gallery": [
+   [
+    "shots/oathtable-desktop-2.png",
+    "Try one attack at the real table",
+    "d"
+   ],
+   [
+    "shots/oathtable-mobile-2.png",
+    "Phone: one turn with the Herald",
+    "m"
+   ],
+   [
+    "shots/oathtable-mobile.png",
+    "Phone: save your seat",
+    "m"
+   ],
+   [
+    "shots/extra/oath-home-d2.png",
+    "Three ways to fill a table",
+    "d"
+   ]
+  ]
+ },
+ "heirloom": {
+  "card": "shots/heirloom-desktop.png",
+  "phone": "shots/heirloom-mobile.png",
+  "hero": "shots/heirloom-desktop.png",
+  "embed": "https://heirloomqore.vercel.app/",
+  "gallery": [
+   [
+    "shots/heirloom-desktop-2.png",
+    "Signature sizes to scale: one cell is one byte",
+    "d"
+   ],
+   [
+    "shots/heirloom-mobile-2.png",
+    "Phone: the vault answers to a lattice",
+    "m"
+   ],
+   [
+    "shots/heirloom-mobile.png",
+    "Phone: run Q-Day, no wallet",
+    "m"
+   ]
+  ]
+ },
+ "lastword": {
+  "card": "shots/lastword-desktop.png",
+  "phone": "shots/lastword-mobile.png",
+  "hero": "shots/lastword-desktop.png",
+  "gallery": [
+   [
+    "shots/lastword-desktop-2.png",
+    "Vault 4, replayed from the live testnet contract",
+    "d"
+   ],
+   [
+    "shots/lastword-mobile-2.png",
+    "Phone: try it with no wallet",
+    "m"
+   ],
+   [
+    "shots/lastword-mobile.png",
+    "Phone: hold to stop your heartbeat",
+    "m"
+   ],
+   [
+    "shots/extra/lastword-try.png",
+    "Guest run: a whole estate in three minutes, wallet-free",
+    "d"
+   ],
+   [
+    "shots/extra/lastword-app-m.png",
+    "Phone: the live vault register on NEAR testnet",
+    "m"
+   ]
+  ]
+ },
+ "driven-grow": {
+  "card": "shots/drivengrow-desktop.png",
+  "phone": "shots/drivengrow-mobile.png",
+  "hero": "shots/drivengrow-desktop.png",
+  "gallery": [
+   [
+    "shots/drivengrow-desktop.png",
+    "Invite-only sign-in (the app itself is private)",
+    "d"
+   ],
+   [
+    "shots/drivengrow-mobile.png",
+    "Phone: name, then PIN",
+    "m"
+   ]
+  ]
+ },
+ "civicard": {
+  "card": "shots/civicard-desktop.png",
+  "phone": "shots/civicard-mobile.png",
+  "hero": "shots/civicard-desktop.png",
+  "gallery": [
+   [
+    "shots/civicard-desktop-2.png",
+    "Profiles with vote and bill counts on record",
+    "d"
+   ],
+   [
+    "shots/civicard-mobile-2.png",
+    "Phone: start with a profile",
+    "m"
+   ],
+   [
+    "shots/civicard-person-mobile.png",
+    "Phone: search by name or state",
+    "m"
+   ],
+   [
+    "shots/extra/civicard-method.png",
+    "Method: every fact traced to an official source",
+    "d"
+   ]
+  ]
+ }
 }
