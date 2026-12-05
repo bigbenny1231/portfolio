@@ -22,3 +22,15 @@ The floating voice/text widget is an ElevenLabs Agent (`agent_5601m924qt4re2w9dj
 
 ## Facts policy
 Every number and claim comes from a project's repo, its live site or Andrew. No invented metrics, users or quotes. The ship log shows commit counts and dates only; private commit messages stay private.
+
+## Ship log
+The 2026 ship log is built from `research/commits-2026.json` (commit counts and dates only — no messages, emails or private repo names). Days are counted in America/New_York. The eight portfolio projects are named; every other repo is rolled into "Other work".
+
+To refresh the snapshot:
+
+```bash
+python3 src/fetch-commits.py   # needs gh auth; writes research/commits-2026.json
+node src/build.mjs && node src/og.mjs
+```
+
+Hero and share-image commit totals come from that file, so they stay in sync with the log.

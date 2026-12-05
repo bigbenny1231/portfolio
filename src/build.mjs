@@ -2,31 +2,105 @@ import fs from 'fs'; import path from 'path';
 import { site, categories, projects, milestones, offers } from './data.mjs';
 const ROOT = path.resolve('site');
 const man = JSON.parse(fs.readFileSync('src/manifest.json', 'utf8'));
-const commits = JSON.parse(fs.readFileSync('research/commit_dates.json', 'utf8'));
+const year = JSON.parse(fs.readFileSync('research/commits-2026.json', 'utf8'));
 try { site.elevenAgentId = JSON.parse(fs.readFileSync('research/agent.json', 'utf8')).agentId; } catch {}
 const BUILD = new Date();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const repoOf = { 'sntry': 'sntryteam', 'apex-fun': 'apex.fun', 'onair': 'onair', 'oath-table': 'Oathtable', 'heirloom': 'Heirloom', 'lastword': 'Will-wallet', 'driven-grow': 'Driven-grow', 'civicard': 'Civicard' };
 const nyDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso));
 const fmt = (d, o = { month: 'short', day: 'numeric', year: 'numeric' }) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
 
-// ---- ship log data ----
-const perDay = {}; const perRepo = {};
-for (const [slug, repo] of Object.entries(repoOf)) {
-  const ds = commits[repo] || []; perRepo[slug] = { n: ds.length, last: ds[0] };
-  ds.forEach(iso => { const d = nyDate(iso); perDay[d] = (perDay[d] || 0) + 1; });
+// ---- ship log data (all of 2026, America/New_York) ----
+const byDay = Object.fromEntries(year.days.map(d => [d.d, d]));
+const perRepo = {};
+for (const p of projects) {
+  perRepo[p.slug] = { n: year.perSlug[p.slug] || 0, last: year.lastIso[p.slug] };
 }
-const total = Object.values(perRepo).reduce((a, b) => a + b.n, 0);
-const start = new Date('2026-06-01T12:00:00Z'); // Monday
-const today = new Date(nyDate(BUILD.toISOString()) + 'T12:00:00Z');
-const days = []; for (let d = new Date(start); d <= today; d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+const otherN = year.perSlug.other || 0;
+const total = year.total;           // all GitHub commits in 2026
+const portfolioTotal = year.portfolio;
+const activeDays = year.activeDays;
+const last30 = year.last30;
+const maxN = Math.max(...Object.values(year.perSlug));
 const lvl = n => n === 0 ? 0 : n < 4 ? 1 : n < 12 ? 2 : n < 30 ? 3 : 4;
-const activeDays = days.filter(d => perDay[d]).length;
-const last30 = days.slice(-30).reduce((a, d) => a + (perDay[d] || 0), 0);
-const heat = days.map(d => `<i data-l="${lvl(perDay[d] || 0)}" title="${fmt(d, { month: 'short', day: 'numeric' })}: ${perDay[d] || 0} commit${perDay[d] === 1 ? '' : 's'}"></i>`).join('');
-const weeks = Math.ceil(days.length / 7);
-let months = ''; for (let w = 0; w < weeks; w++) { const d = days[w * 7]; const prev = days[(w - 1) * 7]; months += `<span>${!prev || d.slice(5, 7) !== prev.slice(5, 7) ? fmt(d, { month: 'short' }) : ''}</span>`; }
-const maxN = Math.max(...Object.values(perRepo).map(r => r.n));
+// Heatmap: pad from Sunday so Jan 1 (Thursday) lines up; pad the last week to Saturday.
+const ymd = (dt) => dt.toISOString().slice(0, 10);
+const utcNoon = (iso) => new Date(iso + 'T12:00:00Z');
+const addDays = (iso, n) => { const d = utcNoon(iso); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+const startPad = (utcNoon(year.from).getUTCDay() + 7) % 7; // Sunday = 0
+const heatStart = addDays(year.from, -startPad);
+const endDow = utcNoon(year.to).getUTCDay();
+const endPad = (6 - endDow + 7) % 7;
+const heatDays = [];
+for (let d = heatStart, i = 0; ; d = addDays(d, 1), i++) {
+  heatDays.push(d);
+  if (d === year.to && endPad === 0) break;
+  if (d > year.to) { if (heatDays.length % 7 === 0) break; }
+}
+const weeks = heatDays.length / 7;
+const heatCells = heatDays.map(d => {
+  const inYear = d >= year.from && d <= year.to;
+  const n = inYear ? (byDay[d]?.t || 0) : 0;
+  if (!inYear) return `<i class="pad" title=""></i>`;
+  const label = `${fmt(d, { month: 'short', day: 'numeric' })}: ${n} commit${n === 1 ? '' : 's'}`;
+  return `<i data-l="${lvl(n)}" data-day="${d}" title="${esc(label)}"></i>`;
+}).join('');
+let monthRow = '';
+for (let w = 0; w < weeks; w++) {
+  const d = heatDays[w * 7];
+  const mid = heatDays[w * 7 + 3] || d; // mid-week is more likely inside the month
+  const prev = heatDays[(w - 1) * 7 + 3] || heatDays[(w - 1) * 7];
+  const show = w === 0 || (mid >= year.from && mid.slice(5, 7) !== (prev || '').slice(5, 7));
+  const label = mid < year.from ? '' : fmt(mid, { month: 'short' });
+  monthRow += `<span>${show ? label : ''}</span>`;
+}
+const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthMax = Math.max(...Object.values(year.monthly));
+const monthBars = monthNames.map((name, i) => {
+  const key = `2026-${String(i + 1).padStart(2, '0')}`;
+  const n = year.monthly[key] || 0;
+  const h = monthMax ? (n / monthMax) : 0;
+  return `<button type="button" class="month" data-month="${key}" aria-pressed="false" aria-label="${name} 2026, ${n.toLocaleString()} commits">
+    <span class="mh">${n.toLocaleString()}</span>
+    <span class="col" aria-hidden="true"><span class="fill" style="--w:${h.toFixed(3)}"></span></span>
+    <span class="ml">${name}</span>
+  </button>`;
+}).join('');
+const slugMeta = Object.fromEntries(projects.map(p => [p.slug, { name: p.name, accent: p.accent, href: `work/${p.slug}/` }]));
+slugMeta.other = { name: 'Other work', accent: '#6b7280', href: null };
+const barItems = [...projects.map(p => p.slug), 'other']
+  .map(slug => ({ slug, n: year.perSlug[slug] || 0, last: year.lastIso[slug], ...slugMeta[slug] }))
+  .sort((a, b) => b.n - a.n);
+const bars = barItems.map(({ slug, n, last, name, accent, href }) => {
+  const tag = href ? 'a' : 'div';
+  const extra = href ? `href="${href}"` : '';
+  return `<${tag} class="bar" ${extra}><span>${esc(name)}</span><span class="track"><span class="fill" style="--w:${(n / maxN).toFixed(3)};background:${accent}"></span></span><span class="n">${n.toLocaleString()}</span>${last ? `<span class="last" data-ago="${last}">last commit ${fmt(nyDate(last))}</span>` : ''}</${tag}>`;
+}).join('');
+const logFilters = [
+  ['all', 'All', total],
+  ...projects.map(p => [p.slug, p.name, year.perSlug[p.slug] || 0]),
+  ['other', 'Other work', otherN],
+].map(([id, name, n]) => `<button type="button" class="chip" data-log="${id}" aria-pressed="${id === 'all'}">${esc(name)} <span class="c">${n.toLocaleString()}</span></button>`).join('');
+const dayPills = (d) => projects.map(p => p.slug).concat('other').filter(s => d[s]).map(s => `<span class="lp" style="--c:${slugMeta[s].accent}">${esc(slugMeta[s].name)} ${d[s].toLocaleString()}</span>`).join('');
+const daysByMonth = {};
+for (const d of [...year.days].reverse()) {
+  const m = d.d.slice(0, 7);
+  (daysByMonth[m] ||= []).push(d);
+}
+const dayLog = Object.keys(daysByMonth).sort().reverse().map(m => {
+  const [yy, mm] = m.split('-');
+  const label = fmt(m + '-01', { month: 'long', year: 'numeric' });
+  const n = year.monthly[m] || 0;
+  const rows = daysByMonth[m].map(d => {
+    const keys = ['all', ...projects.map(p => p.slug), 'other'].filter(s => s === 'all' || d[s]).join(' ');
+    const data = encodeURIComponent(JSON.stringify(Object.fromEntries(['t', ...projects.map(p => p.slug), 'other'].filter(k => d[k]).map(k => [k, d[k]]))));
+    return `<div class="log-day" id="log-${d.d}" data-day="${d.d}" data-month="${m}" data-keys="${keys}" data-counts="${data}">
+      <time datetime="${d.d}">${fmt(d.d, { weekday: 'short', month: 'short', day: 'numeric' })}</time>
+      <span class="n" data-count>${d.t.toLocaleString()}</span>
+      <span class="pills">${dayPills(d)}</span>
+    </div>`;
+  }).join('');
+  return `<section class="log-month" data-month="${m}"><header class="log-mh"><span>${label}</span><span class="mn" data-month-total="${n}">${n.toLocaleString()} commits</span></header>${rows}</section>`;
+}).join('');
 
 // ---- shared bits ----
 const icon = {
@@ -93,7 +167,6 @@ function index() {
   const rel = '';
   const fan = ['onair', 'oath-table', 'heirloom'].map((s, i) => `<div class="phone p${i + 1}">${pic(man[s].phone, '200px', `${projects.find(p => p.slug === s).name} on a phone`, '', i === 1).html(rel)}</div>`).join('');
   const counts = Object.fromEntries(categories.map(c => [c.id, projects.filter(p => p.cats.includes(c.id)).length]));
-  const bars = projects.map(p => ({ p, r: perRepo[p.slug] })).sort((a, b) => b.r.n - a.r.n).map(({ p, r }) => `<a class="bar" href="work/${p.slug}/"><span>${esc(p.name)}</span><span class="track"><span class="fill" style="--w:${(r.n / maxN).toFixed(3)};background:${p.accent}"></span></span><span class="n">${r.n.toLocaleString()}</span>${r.last ? `<span class="last" data-ago="${r.last}">last commit ${fmt(nyDate(r.last))}</span>` : ''}</a>`).join('');
   const tl = milestones.map(([d, n, t]) => `<li class="${d > nyDate(BUILD.toISOString()) ? 'future' : ''}"><time datetime="${d}">${fmt(d)}</time><strong>${esc(n)}</strong> <span>${esc(t)}</span></li>`).join('');
   const honest = [['live', 'Live', 'Running in production on a public URL. Sntry.Fun is on Monad mainnet.'], ['test', 'Testnet / devnet', 'Real contracts on a test network. Heirloom (QoreChain), LastWord (NEAR), Onair (Solana devnet, fictional demo data).'], ['soon', 'Opening soon', 'Oath Table’s waitlist is live; the doors open Fri, Dec 11, 2026 at 7 PM ET.'], ['beta', 'In development', 'Civicard is live and still being built. Driven Grow is a private, invite-only internal app.']];
   return head({ title: site.title, desc: site.description, rel, url: site.baseUrl + '/', og: 'home' }) + `
@@ -106,21 +179,39 @@ function index() {
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>8</b><span>products, each with a live link</span></div>
 <div class="stat" role="listitem"><b>6</b><span>new products in 7 weeks</span><small>Oct 15 – Dec 4, 2026</small></div>
-<div class="stat" role="listitem"><b>${total.toLocaleString()}</b><span>commits since June 1</span><small>across these 8 repos</small></div>
+<div class="stat" role="listitem"><b>${total.toLocaleString()}</b><span>commits in 2026</span><small>across my GitHub</small></div>
 <div class="stat" role="listitem"><b>4</b><span>chains shipped on</span><small>Monad · Solana · NEAR · QoreChain</small></div>
 </div></div>
 <div class="fan" aria-hidden="false">${fan}<span class="fan-tag">Onair · Oath Table · Heirloom, on a phone</span></div>
 </div></section>
 
 <section id="shiplog" aria-labelledby="sl"><div class="wrap">
-<div class="sec-head"><div><p class="kicker">Ship log</p><h2 id="sl" class="h2">Proof, <em>not adjectives.</em></h2></div>
-<p class="sec-sub">Every square is a day of commits across these eight projects, pulled from GitHub. Commit messages from private repos stay private; the counts and dates are real.</p></div>
+<div class="sec-head"><div><p class="kicker">Ship log · 2026</p><h2 id="sl" class="h2">Proof, <em>not adjectives.</em></h2></div>
+<p class="sec-sub">Every square is a day of commits in 2026, counted from my GitHub in Eastern Time. The eight projects on this site are named; everything else is grouped as other work, so private repo names stay off the page. Commit messages stay private.</p></div>
 <div class="log rv">
-<div class="log-top"><div><b>${total.toLocaleString()}</b> commits <span class="m">· ${activeDays} active days since Jun 1 · ${last30.toLocaleString()} in the last 30 days</span></div><span class="m">Snapshot ${fmt(nyDate(BUILD.toISOString()))}</span></div>
-<div class="heat-scroll" tabindex="0" aria-label="Commit heatmap, June to December 2026"><div class="heat-months" aria-hidden="true" style="grid-template-columns:repeat(${weeks},13px)">${months}</div><div class="heat" role="img" aria-label="${activeDays} active days and ${total} commits since June 1, 2026">${heat}</div></div>
-<div class="legend" aria-hidden="true">Less <i style="background:#1d1d28"></i><i style="background:#5a2a1c"></i><i style="background:#9a3f22"></i><i style="background:#e1582f"></i><i style="background:#ffb08f"></i> More</div>
-<div class="log-grid"><div><p class="kicker" style="margin-bottom:14px">Commits since Jun 1, by project</p><div class="bars">${bars}</div></div>
+<div class="log-top"><div><b>${total.toLocaleString()}</b> commits in 2026 <span class="m">· ${portfolioTotal.toLocaleString()} in these eight projects · ${otherN.toLocaleString()} other work</span></div><span class="m">Snapshot ${fmt(nyDate(BUILD.toISOString()))}</span></div>
+<div class="log-facts" role="list">
+  <div role="listitem"><b>${activeDays}</b><span>active days</span></div>
+  <div role="listitem"><b>${year.longestStreak}</b><span>day streak, ${fmt(addDays(year.longestStreakEnded, 1 - year.longestStreak), { month: 'short', day: 'numeric' })}–${fmt(year.longestStreakEnded, { month: 'short', day: 'numeric' })}</span></div>
+  <div role="listitem"><b>${last30.toLocaleString()}</b><span>in the last 30 days</span></div>
+  <div role="listitem"><b>${year.busiestCount.toLocaleString()}</b><span>busiest day, ${fmt(year.busiestDay, { month: 'short', day: 'numeric' })}</span></div>
+</div>
+<div class="heat-board">
+  <div class="heat-dows" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div class="heat-scroll" tabindex="0" aria-label="Commit heatmap for 2026">
+    <div class="heat-months" aria-hidden="true" style="grid-template-columns:repeat(${weeks}, var(--heat))">${monthRow}</div>
+    <div class="heat" role="img" aria-label="${total.toLocaleString()} commits on ${activeDays} days from January 1 to ${fmt(year.to, { month: 'long', day: 'numeric', year: 'numeric' })}">${heatCells}</div>
+  </div>
+</div>
+<div class="heat-foot"><div class="legend" aria-hidden="true">Less <i style="background:#1d1d28"></i><i style="background:#5a2a1c"></i><i style="background:#9a3f22"></i><i style="background:#e1582f"></i><i style="background:#ffb08f"></i> More</div>
+<p class="heat-note">Jan 1–Dec 4, 2026 · swipe the grid on a phone to see the full year</p></div>
+<p class="kicker" style="margin:28px 0 14px">By month</p>
+<div class="months" role="group" aria-label="Commits by month, 2026">${monthBars}</div>
+<div class="log-grid"><div><p class="kicker" style="margin-bottom:14px">By project, 2026</p><div class="bars">${bars}</div></div>
 <div><p class="kicker" style="margin-bottom:14px">Milestones</p><ol class="timeline">${tl}</ol></div></div>
+<div class="daylog-head"><p class="kicker" style="margin:0">Day by day</p><p class="m" id="log-status">${year.days.length} days with commits · newest first</p></div>
+<div class="filters log-filters" role="group" aria-label="Filter the day log by project">${logFilters}</div>
+<div class="daylog" tabindex="0">${dayLog}</div>
 </div></div></section>
 
 <section id="work" aria-labelledby="wk"><div class="wrap">
@@ -216,5 +307,5 @@ fs.writeFileSync(path.join(ROOT, '404.html'), head({ title: 'Not found · Andrew
 fs.writeFileSync(path.join(ROOT, '.nojekyll'), '');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...projects.map(p => `/work/${p.slug}/`)].map(u => `<url><loc>${site.baseUrl}${u}</loc></url>`).join('')}</urlset>`);
-fs.writeFileSync('research/build-stats.json', JSON.stringify({ total, activeDays, last30, perRepo }, null, 1));
-console.log('built', { total, activeDays, last30 });
+fs.writeFileSync('research/build-stats.json', JSON.stringify({ total, portfolioTotal, otherN, activeDays, last30, longestStreak: year.longestStreak, from: year.from, to: year.to, perRepo, perSlug: year.perSlug, monthly: year.monthly }, null, 1));
+console.log('built', { total, portfolioTotal, otherN, activeDays, last30 });
