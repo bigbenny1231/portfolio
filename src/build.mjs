@@ -137,13 +137,13 @@ const xUrl = site.personalX || site.fallbackX;
 const xUserId = site.personalX ? site.personalXUserId : site.fallbackXUserId;
 const xLabel = `DM on X (@${xHandle})`;
 const dmHref = (text = 'Hi Andrew, I saw your portfolio and have a project in mind.') => xUserId ? `https://x.com/messages/compose?recipient_id=${xUserId}&text=${encodeURIComponent(text)}` : xUrl;
-const priceFor = id => (site.prices && site.prices[id]) || (site.prices && site.prices.default) || 'Quote after a 20-min call';
+const priceFor = id => (site.prices && site.prices[id]) || (site.prices && site.prices.default) || 'Fixed quote after a scoping call';
 function contactButtons(rel, { big = false, primaryToForm = false, label = 'Start a project', ghost = false } = {}) {
   const cls = big ? 'btn' : 'btn btn-sm';
   const out = [];
   if (ghost) out.push(null);
   if (primaryToForm) out.push(`<a class="${cls} btn-primary" href="${rel}#contact">${label} ${icon.right}</a>`);
-  if (site.bookingUrl) out.push(`<a class="${cls} ${out.length ? 'btn-ghost' : 'btn-primary'}" href="${esc(site.bookingUrl)}" target="_blank" rel="noopener">${icon.cal} Book a 20-min call</a>`);
+  if (site.bookingUrl) out.push(`<a class="${cls} ${out.length ? 'btn-ghost' : 'btn-primary'}" href="${esc(site.bookingUrl)}" target="_blank" rel="noopener">${icon.cal} Book a scoping call</a>`);
   if (site.email) out.push(`<a class="${cls} ${out.length ? 'btn-ghost' : 'btn-primary'}" href="mailto:${esc(site.email)}?subject=Project%20inquiry">${icon.mail} Email me</a>`);
   out.push(`<a class="${cls} ${out.length ? 'btn-ghost' : 'btn-primary'}" href="${esc(dmHref())}" target="_blank" rel="noopener">${icon.x} ${esc(xLabel)}</a>`);
   return out.filter(Boolean).join('');
@@ -202,7 +202,7 @@ function index() {
   const fan = ['onair', 'oath-table', 'heirloom'].map((s, i) => `<div class="phone p${i + 1}">${pic(man[s].phone, '(min-width:960px) 200px, 40vw', `${projects.find(p => p.slug === s).name} on a phone`, '', i < 2).html(rel)}</div>`).join('');
   const counts = Object.fromEntries(categories.map(c => [c.id, projects.filter(p => p.cats.includes(c.id)).length]));
   const tl = milestones.map(([d, n, t]) => `<li class="${d > nyDate(BUILD.toISOString()) ? 'future' : ''}"><time datetime="${d}">${fmt(d)}</time><strong>${esc(n)}</strong> <span>${esc(t)}</span></li>`).join('');
-  const legend = [['live', 'Live', 'Running on mainnet or in production'], ['test', 'Live on testnet', 'Real contracts on a public test network'], ['soon', 'Launching soon', 'Doors open Dec 11'], ['beta', 'Beta or pilot', 'Live and being refined with early users']];
+  const legend = [['live', 'Live', 'Running on mainnet or in production'], ['test', 'Live on testnet', 'Real contracts on a public test network'], ['soon', 'Launching soon', 'Doors open Dec 11'], ['beta', 'Beta or pilot', 'In testing or being refined with staff and early users']];
   const form = `<form class="brief" id="brief" novalidate data-xid="${esc(xUserId || '')}" data-xurl="${esc(xUrl)}" data-email="${esc(site.email || '')}">
 <div class="f2"><label>Your name<input name="name" autocomplete="name" placeholder="Jane from Acme"></label>
 <label>What do you need?<select name="need"><option value="">Pick one</option>${offers.map(o => `<option value="${esc(o.name)}" data-offer="${o.id}">${esc(o.name)}</option>`).join('')}<option>Something else</option></select></label></div>
@@ -217,7 +217,7 @@ function index() {
 <section class="hero" aria-labelledby="h"><div class="hero-glow" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow"><span class="dot" aria-hidden="true"></span>${esc(site.availability)} · Michigan, USA</p>
 <h1 id="h" class="display hero-title">I design and build complete apps, AI agents and games. <em>Fast.</em></h1>
-<p class="lede">Web apps that install on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
+<p class="lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
 <div class="cta-row"><a class="btn btn-primary" href="#contact">Start a project ${icon.right}</a><a class="btn btn-ghost" href="#work">See the work</a></div>
 <div class="marquee" aria-label="Built with TypeScript, React, Next.js, Supabase, Python, LiveKit, ElevenLabs, Solidity and Rust"><div class="marquee-track">${['TypeScript', 'React', 'Next.js', 'Supabase', 'Python', 'LiveKit', 'ElevenLabs', 'Claude', 'Solidity', 'Rust', 'Anchor', 'NEAR', 'three.js', 'Playwright'].map(t => `<span>${t}</span>`).join('').repeat(2)}</div></div>
 </div>
@@ -261,7 +261,7 @@ function index() {
 <div class="about-photo">${site.photo ? `<img src="${esc(site.photo)}" alt="Andrew Garretson" width="560" height="560" loading="lazy" decoding="async">` : `<div class="monogram" role="img" aria-label="Andrew Garretson monogram"><span>AG</span></div>`}</div>
 <div><p class="kicker">About</p><h2 id="ab" class="h2" style="margin:12px 0 20px">${esc(about.heading).replace('start to finish.', '<em>start to finish.</em>')}</h2>
 ${about.body.map(b => `<p class="about-p">${esc(b)}</p>`).join('')}
-<dl class="about-facts"><div><dt>Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt>Works</dt><dd>Remotely, hands-on, with weekly demos</dd></div><div><dt>Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
+<dl class="about-facts"><div><dt>Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt>Works</dt><dd>Remotely, hands-on, with weekly demos (live or recorded)</dd></div><div><dt>Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
 <div class="socials">${projects.filter(p => p.x).map(p => `<a class="btn btn-sm btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>`).join('')}<a class="btn btn-sm btn-ghost" href="${site.github}" target="_blank" rel="noopener">${icon.gh} GitHub</a></div>
 </div></div></div></section>
 
@@ -371,7 +371,7 @@ ${engine}
 <div class="block rv"><p class="kicker">07 · Results</p><h2>Where it stands</h2><div class="outcome"><span class="pill ${p.status.tone}">${esc(p.status.label)}</span><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div>
 ${video}
 <div class="block"><p class="kicker">Gallery</p><h2>Screens</h2><div class="gallery2">${gallery}</div><p class="fine">Captured from the live product on Dec 4–5, 2026. Launch graphics come from the project’s X account.</p></div>
-<div class="block cs-cta rv"><p class="kicker">Your turn</p><h2>Let’s build yours.</h2><p>Love what ${esc(p.name)} does? I can design, build and launch something like it for you, with weekly demos all the way. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' })}</div></div>
+<div class="block cs-cta rv"><p class="kicker">Your turn</p><h2>Let’s build yours.</h2><p>Love what ${esc(p.name)} does? I can design, build and launch something like it for you, with a fixed quote, milestone billing and weekly demos (live or recorded) all the way. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' })}</div></div>
 <nav class="nextprev" aria-label="More projects"><a href="${rel}work/${prev.slug}/"><small>← Previous</small><b>${esc(prev.name)}</b></a><a href="${rel}work/${next.slug}/"><small>Next →</small><b>${esc(next.name)}</b></a></nav>
 </div></div></div>
 </main>` + foot(rel);

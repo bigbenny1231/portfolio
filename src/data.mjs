@@ -5,7 +5,7 @@ import { config } from './site.config.mjs';
 export const site = {
   name: 'Andrew Garretson',
   title: 'Andrew Garretson — I design and build complete apps, AI agents and games, fast',
-  description: 'Michigan-based product builder with end-to-end ownership, from design to contracts to launch. Web and phone apps, AI and voice assistants, games and blockchain products. Seven products with live links you can explore today.',
+  description: 'Michigan-based product builder with end-to-end ownership, from design to contracts to launch. Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products. Seven products with live links you can explore today.',
   location: 'Michigan, USA',
   github: 'https://github.com/bigbenny1231',
   ...config,
@@ -23,8 +23,8 @@ export const categories = [
 const baseProjects = [
   {
     slug: 'sntry', name: 'Sntry.Fun', accent: '#8b5cf6',
-    tagline: 'A human-only meme token platform with its protections written into the contracts. Live on Monad mainnet in public beta.',
-    status: { label: 'Live on Monad mainnet · public beta', tone: 'live' },
+    tagline: 'A human-only meme token platform with its protections written into the contracts. Live on Monad mainnet.',
+    status: { label: 'Live on Monad mainnet', tone: 'live' },
     cats: ['chain', 'ai', 'apps'],
     live: 'https://www.sntry.fun', liveLabel: 'sntry.fun',
     x: 'SntryFun',
@@ -50,10 +50,10 @@ const baseProjects = [
       ['Security', ['Policy engine, under 50 ms', '9 AI agents, 2 of 3 consensus']],
       ['Chain & data', ['55 contracts on Monad mainnet', 'Supabase (219 migrations) + Envio indexer']],
     ],
-    next: 'Sntry 2.0 shipped on Oct 27, 2026 with a full creator toolkit, and the platform is in public beta on mainnet. Follow @SntryFun for what’s next.',
+    next: 'Sntry 2.0 shipped on Oct 27, 2026 with a full creator toolkit, and the platform is live on Monad mainnet. Follow @SntryFun for what’s next.',
     stack: ['Next.js', 'Solidity', 'Monad', 'wagmi / viem', 'Supabase', 'Envio indexer', 'AI agents', 'Claude plugin'],
-    facts: [['Network', 'Monad mainnet · public beta'], ['Launched', 'Sntry 2.0, Oct 27, 2026'], ['Contracts', '55 on mainnet'], ['Security', 'On-chain rules + 9 AI agents']],
-    shot: 'sntry', video: 'sntry', cardCta: 'Live on mainnet', cardAlt: 'Sntry.Fun launch graphic: live on Monad mainnet, public beta', commitSlugs: ['apex-fun', 'sntry'],
+    facts: [['Network', 'Monad mainnet'], ['Launched', 'Sntry 2.0, Oct 27, 2026'], ['Contracts', '55 on mainnet'], ['Security', 'On-chain rules + 9 AI agents']],
+    shot: 'sntry', video: 'sntry', cardCta: 'Live on mainnet', cardAlt: 'Sntry.Fun launch graphic: live on Monad mainnet', commitSlugs: ['apex-fun', 'sntry'],
   },
   {
     slug: 'onair', name: 'Onair', accent: '#ef4444',
@@ -62,7 +62,7 @@ const baseProjects = [
     cats: ['chain', 'games', 'ai', 'apps'],
     live: 'https://bigbenny1231.github.io/onair/', liveLabel: 'bigbenny1231.github.io/onair',
     x: null, repo: null, repoNote: 'Private repo: 521 commits from Nov 22 to Dec 4, 2026.',
-    when: 'Built Nov 22 – Dec 4, 2026 for the Solana Foundation “Perps and Prediction Markets” hackathon',
+    when: 'Built Nov 22 – Dec 4, 2026',
     problem: 'Live streams are full of moments people want to call. Prediction markets move in hours and days; Onair is built for the 30 seconds that matter, on the phone in your hand.',
     approach: 'Design the whole broadcast experience first on typed service contracts, then build the real stack underneath it: seven Solana programs, an indexer, a relay, a proof worker and AI agents, swapped in without touching the UI.',
     built: [
@@ -83,7 +83,7 @@ const baseProjects = [
       ['AI agents', ['Vault agents, coin and question screening', 'Gateway with a monthly spend cap']],
       ['On chain', ['7 Anchor programs in Rust', 'Solana devnet + MagicBlock']],
     ],
-    next: 'Hackathon week wraps Dec 5. Creators can already go live, put calls on air and launch their own Show Coin from the Studio.',
+    next: 'Creators can already go live, put calls on air and launch their own Show Coin from the Studio.',
     stack: ['Solana / Anchor', 'Rust', 'MagicBlock', 'drand', 'React 18', 'TypeScript', 'Node services + Postgres', 'Framer Motion', 'lightweight-charts'],
     facts: [['Network', 'Solana devnet'], ['Programs', '7, deployed'], ['Built', 'Nov 22 – Dec 4, 2026'], ['Try it', 'Tap to play']],
     shot: 'onair', cardCta: 'Tap to play',
@@ -107,7 +107,7 @@ const baseProjects = [
     ],
     standout: [
       ['Real-time voice AI', 'A Python agent runs the table live in a LiveKit room, with an ElevenLabs soundscape.'],
-      ['Verifiable fairness', 'Committed-seed dice anyone can audit at /verify.'],
+      ['Verifiable fairness', 'Committed-seed dice anyone can verify at /verify.'],
       ['Tested end to end', '275 test files and 142 Storybook stories, including a Playwright run in a real voice room with two players and a scripted Herald.'],
     ],
     arch: [
@@ -129,7 +129,7 @@ const baseProjects = [
     cats: ['chain'],
     live: 'https://heirloomqore.vercel.app', liveLabel: 'heirloomqore.vercel.app',
     x: 'HeirloomQore', repo: 'https://github.com/bigbenny1231/Heirloom', repoNote: 'Open source under MIT.',
-    when: 'Built Nov 2026 for QoreChain “Build Before Q-Day”',
+    when: 'Submitted to the QoreChain hackathon (Build Before Q-Day), November 2026',
     problem: 'A dead man’s switch lives or dies by its signature. Heirloom is designed for the day quantum computers can derive classical keys, so an estate plan made today is built to stay secure tomorrow.',
     approach: 'Make the vault itself the executor: it holds the funds, pays the heirs, and accepts owner actions signed with ML-DSA-87, a NIST post-quantum standard, verified on chain.',
     built: [
@@ -192,8 +192,8 @@ const baseProjects = [
   },
   {
     slug: 'driven-grow', name: 'Driven Grow', accent: '#facc15',
-    tagline: 'Two installable phone apps for the Driven Grow lab in Frederic, Michigan: Lab Hub for daily operations, and a hardware inventory app for the stockroom.',
-    status: { label: 'Private pilot', tone: 'beta' },
+    tagline: 'Two installable web apps that work like native on any phone, for the Driven Grow lab in Frederic, Michigan: Lab Hub for daily operations, and a hardware inventory app for the stockroom.',
+    status: { label: 'Pilot testing with staff', tone: 'beta' },
     cats: ['apps'],
     live: 'https://driven-grow.vercel.app', liveLabel: 'driven-grow.vercel.app',
     x: null, repo: null, repoNote: 'Private repo: 106 commits since Oct 15, 2026.',
@@ -218,10 +218,10 @@ const baseProjects = [
       ['Quality gate', ['Secret scan, typecheck, lint, tests', 'Playwright at phone width']],
       ['Delivery', ['Preview deploy per change', 'Vercel']],
     ],
-    next: 'The inventory edition is in a staged pilot with a written go-live checklist: rehearse the facility’s workbook, verify on installed phones, then switch on live writes.',
+    next: 'The inventory edition is in pilot testing with staff, rolling out to daily use. A written go-live checklist is in the repo.',
     stack: ['React 19', 'TypeScript', 'Vite PWA', 'Supabase (RLS, Realtime, Edge Functions, pg_cron)', 'Playwright', 'Storybook'],
-    facts: [['Client', 'Driven Grow, Frederic, MI'], ['Platform', 'Installable phone apps'], ['Roles', '5, secured in the database'], ['Access', 'Private pilot']],
-    shot: 'drivengrow', ctaLabel: 'See the sign-in', cardCta: 'Private pilot',
+    facts: [['Client', 'Driven Grow, Frederic, MI'], ['Platform', 'Installable web apps'], ['Roles', '5, secured in the database'], ['Access', 'Pilot testing with staff']],
+    shot: 'drivengrow', ctaLabel: 'See the sign-in', cardCta: 'See the sign-in',
   },
   {
     slug: 'civicard', name: 'Civicard', accent: '#16a34a',
@@ -232,17 +232,17 @@ const baseProjects = [
     x: null, repo: null, repoNote: 'Private repo: 52 commits since Nov 3, 2026.',
     when: 'Started Nov 3, 2026',
     problem: 'People want to know what their elected officials actually did, in plain English, with proof, minus the spin, the ads and the scorecards.',
-    approach: 'Let code copy every fact from official sources and archive the exact bytes, and let AI do what it does best: draft clear explanations and research that must pass a verifier and a fresh source check.',
+    approach: 'Let code copy every fact from official sources and archive the exact bytes, and let AI draft clear explanations and research. Every published page then has to pass a verifier, a fresh source check, and a human editor.',
     built: [
       'Look up any federal officeholder or candidate: votes with plain-English context, bills, committees, campaign money, financial disclosures, career and court record.',
       'A receipt on every line: tap any badge to see the source, when it was fetched and the archived copy. The database itself rejects sources outside an allow-list of official domains.',
-      'Code copies the structured data (votes, tallies, members, money). AI research waves draft summaries, career and legal findings; a verifier checks them, a submit gate re-fetches every source, and anything uncertain goes to a human.',
+      'Code copies the structured data (votes, tallies, members, money). AI research waves draft summaries, career and legal findings; a verifier checks them, a submit gate re-fetches every source, and a human editor approves every published explanation.',
       'Find your representatives, compare members, search, and full method, sources and corrections pages.',
       'Neutral by design: the same sections in the same order for every person, with party shown as plain text.',
     ],
     standout: [
       ['Provenance in the schema', 'Every fact row carries a source ID, created from the exact bytes fetched.'],
-      ['AI with guardrails', 'Models draft and research; parsers own the numbers; nothing publishes until its sources are re-checked.'],
+      ['Approved by a human editor', 'AI drafts the explanations; a verifier and a fresh source check run first; a human editor signs off before anything publishes.'],
       ['Real records', 'Live profiles with roll-call votes, bills, committees, FEC money and court-record checks, each one sourced.'],
     ],
     arch: [
@@ -266,7 +266,7 @@ export const milestones = [
   ['2026-10-27', 'Sntry.Fun', 'Sntry 2.0 launches'],
   ['2026-11-03', 'Civicard', 'Public-records site kicks off'],
   ['2026-11-14', 'LastWord', 'Contract v3 deployed and locked on NEAR testnet at the NEAR Hackathon'],
-  ['2026-11-17', 'Heirloom', 'Post-quantum vault deployed to QoreChain testnet for Build Before Q-Day'],
+  ['2026-11-17', 'Heirloom', 'Post-quantum vault deployed to QoreChain testnet and submitted to the QoreChain hackathon'],
   ['2026-11-20', 'Driven Grow', 'Hardware inventory pilot begins'],
   ['2026-11-22', 'Onair', 'Front-end baseline committed'],
   ['2026-11-30', 'Onair', 'Seven Anchor programs deployed to Solana devnet'],
@@ -297,7 +297,7 @@ const extras = {
       ['AI where it adds the most value', 'Pure-math risk scoring handles the fast path in under 50 ms; AI agents take the ambiguous cases, and enforcement needs 2 of 3 to agree.'],
       ['One person, one wallet', 'A single badge per person makes multi-wallet farming a losing game: wallets that belong to the same person lose their badges.'],
     ],
-    outcome: ['Live on Monad mainnet at sntry.fun, in public beta', '55 contracts on Monad mainnet since September 2026', 'Sntry 2.0 launched Oct 27, 2026 with a full redesign and creator tools', 'A 21-skill AI plugin for the community team'],
+    outcome: ['Live on Monad mainnet at sntry.fun', '55 contracts on Monad mainnet since September 2026', 'Sntry 2.0 launched Oct 27, 2026 with a full redesign and creator tools', 'A 21-skill AI plugin for the community team'],
   },
   onair: {
     card: 'Thirty-second Yes/No calls on live streams, settled on Solana devnet with on-chain proof.',
@@ -309,7 +309,7 @@ const extras = {
       ['A link beats an install', 'A static app on GitHub Pages: tap a link and you are watching a live room in seconds.'],
       ['Proof before payout', 'A call pays only once the proof program records a verdict tied to hashed stream frames, so every result can be checked.'],
     ],
-    outcome: ['Live on Solana devnet at bigbenny1231.github.io/onair', 'Seven Anchor programs deployed to devnet', 'Indexer, relay, proof worker, house runner and AI agents running behind the app', 'Built Nov 22 – Dec 4, 2026 for the Solana Foundation hackathon'],
+    outcome: ['Live on Solana devnet at bigbenny1231.github.io/onair', 'Seven Anchor programs deployed to devnet', 'Indexer, relay, proof worker, house runner and AI agents running behind the app', 'Built Nov 22 – Dec 4, 2026'],
   },
   'oath-table': {
     card: 'A talk-to-play fantasy adventure with an AI game master. Doors open Dec 11; try one turn today.',
@@ -334,24 +334,24 @@ const extras = {
       ['Post-quantum everywhere', 'Even the routine check-in is post-quantum signed, so the owner stays in full control in a post-quantum world.'],
       ['Judges try it in seconds', 'The demo runs the real contract bytecode and real signatures in the browser, on a phone, wallet-free.'],
     ],
-    outcome: ['Live demo, plus a deployment on QoreChain testnet (chain 9800)', '342 tests across contracts, simulator, scripts and app', 'Open source under MIT', 'Entered in QoreChain “Build Before Q-Day” (Post-Quantum dApp)'],
+    outcome: ['Live demo, plus a deployment on QoreChain testnet (chain 9800)', '342 tests across contracts, simulator, scripts and app', 'Open source under MIT', 'Submitted to the QoreChain hackathon (Build Before Q-Day)'],
   },
   lastword: {
     card: 'An estate vault for people and their AI agents: heirs paid across four networks, agent spending switched off.',
     what: 'An on-chain estate vault that sits alongside your will: when your heartbeat stops, your heirs are paid and your AI agent’s spending key is deleted.',
     who: 'Crypto holders and teams running AI agents with wallets.',
-    role: 'End-to-end ownership: NEAR contract, keeper, guardrailed agent wallet, dashboard and phone app.',
+    role: 'End-to-end ownership: NEAR contract, keeper, guardrailed agent wallet, dashboard and installable web app.',
     decisions: [
       ['Least privilege, everywhere', 'The phone key sends heartbeats and the agent key spends within its policy, so each key carries exactly the power it needs.'],
       ['Two layers of protection', 'The wallet wrapper and the contract each stop a prompt-injected payment on their own.'],
       ['Locked, with a safety valve', 'The contract is locked after deploy, and a guardian pause gives owners extra breathing room around the deadline.'],
       ['A three-minute guest run', 'Anyone can walk a real vault through its whole life in the browser, wallet-free.'],
     ],
-    outcome: ['Contract v3 deployed and locked on NEAR testnet, Nov 14, 2026', 'Hosted keeper settles due vaults every 20 minutes', 'Seven-attack suite: six stopped outright, one held to the daily cap', 'Eight documented security reviews; open source under MIT'],
+    outcome: ['Contract v3 deployed and locked on NEAR testnet, Nov 14, 2026', 'Named to multiple community top-150 project lists from the NEAR hackathon', 'Hosted keeper settles due vaults every 20 minutes', 'Seven-attack suite: six stopped outright, one held to the daily cap', 'Eight documented security reviews; open source under MIT'],
   },
   'driven-grow': {
     card: 'A staff app and a hardware inventory app for a working lab in Frederic, Michigan.',
-    what: 'Installable phone apps that give a lab’s team one place for tasks, shifts, SOPs and reports, plus a stockroom inventory with QR bin labels and purchasing.',
+    what: 'Installable web apps that work like native on any phone: one place for a lab’s tasks, shifts, SOPs and reports, plus a stockroom inventory with QR bin labels and purchasing.',
     who: 'The Driven Grow team in Frederic, Michigan, from techs to managers.',
     role: 'End-to-end ownership: product, design, database and security, front end and delivery.',
     decisions: [
@@ -360,7 +360,7 @@ const extras = {
       ['Built for the lab floor', 'An offline outbox saves work anywhere and syncs the moment signal returns.'],
       ['A process businesses trust', 'Feature branches, CI, preview deploys and phone-width end-to-end tests on every change.'],
     ],
-    outcome: ['Inventory edition live at driven-grow.vercel.app in a private pilot, behind invite-only PIN sign-in', 'Full Lab Hub built and kept ready alongside it', '106 commits since Oct 15, 2026', 'Go-live checklist and decision log in the repo'],
+    outcome: ['Inventory edition live at driven-grow.vercel.app, in pilot testing with staff and rolling out to daily use, behind invite-only PIN sign-in', 'Full Lab Hub built and kept ready alongside it', '106 commits since Oct 15, 2026', 'Go-live checklist and decision log in the repo'],
   },
   civicard: {
     card: 'Look up any federal officeholder or candidate: votes in plain English, money and court record, with a source on every line.',
@@ -368,17 +368,17 @@ const extras = {
     who: 'Voters, journalists and anyone who wants the record, clearly explained and fully sourced.',
     role: 'End-to-end ownership: product, data pipeline, design and front end.',
     decisions: [
-      ['Code owns the facts, AI explains them', 'Parsers copy every number; AI drafts explanations and research, and nothing publishes until it passes a verifier and a fresh source check.'],
+      ['Code owns the facts, a human editor signs off', 'Parsers copy every number; AI drafts explanations and research; a verifier and a fresh source check run first, and a human editor approves everything that publishes.'],
       ['A receipt on every line', 'Every fact links to its archived source, and the database itself enforces the official-domain allow-list.'],
       ['Neutral by design', 'The same sections in the same order for every person, so readers can compare anyone fairly.'],
     ],
-    outcome: ['Live beta at civicard-zeta.vercel.app', 'Profiles with votes, bills, committees, money, disclosures and court-record checks', '52 commits since Nov 3, 2026', 'Ad-free, no sponsors, fully sourced'],
+    outcome: ['Live beta at civicard-zeta.vercel.app', 'Every published explanation is approved by a human editor', 'Profiles with votes, bills, committees, money, disclosures and court-record checks', 'Ad-free, no sponsors, fully sourced'],
   },
 };
 export const projects = baseProjects.map(p => ({ ...p, ...extras[p.slug] }));
 
 export const capabilities = [
-  { title: 'Go from idea to a live link in weeks', body: 'A working product on a public URL fast, with weekly demos along the way.', proof: ['onair', 'lastword'] },
+  { title: 'Go from idea to a live link in weeks', body: 'A working product on a public URL fast, with weekly demos (live or recorded walkthroughs) along the way.', proof: ['onair', 'lastword'] },
   { title: 'Give your team one app for daily operations', body: 'Tasks, schedules, reports and inventory, on the phones your staff already carry.', proof: ['driven-grow'] },
   { title: 'Add an AI or voice assistant you can trust', body: 'Agents that talk, draft and act, with clear limits and human review where it counts.', proof: ['oath-table', 'lastword', 'civicard'] },
   { title: 'Turn complex data into something people trust', body: 'Clean pipelines, clear explanations and a source behind every fact.', proof: ['civicard'] },
@@ -389,8 +389,8 @@ export const capabilities = [
 export const offers = [
   {
     id: 'business-app', name: 'Business app or website',
-    pitch: 'A site or phone app your customers and staff will love using: booking, dashboards, internal tools, member areas.',
-    outcomes: ['Phone-first design that shines on desktop too', 'Sign-in, roles and a real database', 'Installable from a link, app-store free', 'Tests, docs and a handoff call'],
+    pitch: 'A site or installable web app your customers and staff will love using: booking, dashboards, internal tools, member areas.',
+    outcomes: ['Phone-first design that shines on desktop too', 'Sign-in, roles and a real database', 'Installable web apps that work like native on any phone, no App Store needed', 'Tests, docs and a handoff call'],
     proof: 'Proven on Driven Grow (staff and inventory apps for a working lab) and Civicard.',
     proofLinks: ['driven-grow', 'civicard'],
   },
@@ -404,7 +404,7 @@ export const offers = [
   {
     id: 'mvp', name: 'Two-week MVP',
     pitch: 'From idea to a deployed product people can tap on their phone, ready for real users.',
-    outcomes: ['A scoped, working product on a live URL', 'Weekly demos on a preview link', 'Auth, database and deploys done right', 'You own the code and the accounts'],
+    outcomes: ['A scoped, working product on a live URL', 'Weekly demos, live or recorded walkthroughs', 'Auth, database and deploys done right', 'You own the code and the accounts'],
     proof: 'Proven on Onair (a full Solana devnet stack, Nov 22 to Dec 4) and LastWord (built in the two-week NEAR Hackathon).',
     proofLinks: ['onair', 'lastword'],
   },
@@ -419,26 +419,25 @@ export const offers = [
     id: 'hackathon', name: 'Hackathon build',
     pitch: 'A submission judges can open on a phone with no wallet, running the real code, with a story that sticks.',
     outcomes: ['A wallet-free demo that runs on a phone', 'Contracts on the target testnet', 'Demo video, README and write-up', 'A clear security section'],
-    proof: 'Proven on Heirloom (QoreChain), LastWord (NEAR Hackathon) and Onair (Solana Foundation hackathon).',
-    proofLinks: ['heirloom', 'lastword', 'onair'],
+    proof: 'Proven on Heirloom (QoreChain hackathon) and LastWord (NEAR Hackathon).',
+    proofLinks: ['heirloom', 'lastword'],
   },
 ];
 
 export const process = [
-  ['Intro call', '20 minutes on your idea, your users and your deadline. You leave with a clear next step.'],
-  ['Scope & quote', 'A short written plan: what gets built, the timeline and a fixed quote.'],
-  ['Build, with weekly demos', 'A live preview link from week one and a demo every week, so you see progress as it happens.'],
-  ['Launch & handoff', 'We ship to your domain and accounts. You own the code, the repo and the docs.'],
+  ['Scoping call', 'We talk through your idea, your users and your deadline. You leave with a clear next step.'],
+  ['Scope & fixed quote', 'A short written plan: what gets built, the timeline, and a fixed quote billed by milestone.'],
+  ['Build, with weekly demos', 'A live preview link from week one, and a demo every week — live or a recorded walkthrough, so you see progress as it happens.'],
+  ['Launch & handoff', 'We ship to your domain and accounts. You own the code, the repo and the docs. For ongoing or open-ended work, a retainer or hourly rate applies.'],
 ];
 
 export const faq = [
   ['How fast can you move?', 'Fast, and you get the timeline in writing before we start. For a sense of pace: LastWord was built during the two-week NEAR Hackathon, and Onair went from a front-end baseline to a full Solana devnet stack between Nov 22 and Dec 4.'],
-  ['What does the process look like?', 'A 20-minute call, a short written scope with a fixed quote, then the build with a live preview link and a demo every week, then launch and handoff.'],
+  ['What does the process look like?', 'Fixed quote after a scoping call, milestone billing, and weekly demos (live or recorded walkthroughs), then launch and handoff. For ongoing or open-ended work, a retainer or hourly rate applies.'],
   ['Who owns the code?', 'You do. The code lives in your repo and deploys to your accounts, with a README and a handoff call at the end.'],
   ['What do you build with?', 'Usually TypeScript, React or Next.js, Supabase/Postgres and Vercel, with Python where it fits. For AI: Claude, OpenAI, LiveKit and ElevenLabs. On chain: Solidity and Rust (Anchor and NEAR).'],
   ['Do you work outside crypto?', 'Absolutely. Driven Grow is a pair of staff and inventory apps for a working lab, Civicard is a public-records site and Oath Table is a voice game. Blockchain is one of several things I build.'],
   ['What does “live on testnet” mean?', 'Testnet is a blockchain’s public proving ground: the contracts are real, deployed and running in public, with play money in place of real funds. It’s where serious projects prove themselves before mainnet (Solana calls its version devnet). Sntry.Fun runs on Monad mainnet today.'],
-  ['Are your contracts audited?', 'Every security-focused build ships with its own evidence: Heirloom publishes its threat model, attack catalogue and mutation-testing results, LastWord publishes eight dated review passes and an attack suite, and Sntry.Fun runs static analysis and 10,000-run fuzz campaigns. None has had a paid third-party audit yet; for a launch with real funds, I’ll plan one into the schedule.'],
   ['Do you use AI tools?', 'Yes, and it’s a big advantage. I direct AI coding agents for much of the hands-on coding, which is how one builder ships at this pace. You get the speed of a team with one accountable owner making every decision.'],
   ['Where are you based?', 'Michigan, USA (Eastern Time), working remotely with clients anywhere.'],
 ];

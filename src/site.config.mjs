@@ -7,7 +7,7 @@ export const config = {
   // Your email. Turns on "Email me" buttons and the form's "Send by email" option.
   email: '',                       // e.g. 'andrew@yourdomain.com'
 
-  // Your booking link (Cal.com, Calendly, SavvyCal…). Turns on "Book a 20-min call" buttons.
+  // Your booking link (Cal.com, Calendly, SavvyCal…). Turns on "Book a scoping call" buttons.
   bookingUrl: '',                  // e.g. 'https://cal.com/andrew/intro'
 
   // Your personal X profile. Until set, contact goes to @SntryFun (DMs must be open there).
@@ -27,7 +27,7 @@ export const config = {
 
   // Prices. Shown on every offer card. Replace any line with a real price when you have one.
   prices: {
-    default: 'Quote after a 20-min call',
+    default: 'Fixed quote after a scoping call',
     'business-app': '',            // e.g. 'From $X'   ('' = use default)
     'ai-agent': '',
     'mvp': '',
