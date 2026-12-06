@@ -105,3 +105,6 @@
 .hz-rig-tags{pointer-events:none}
 .hz-cap b{white-space:nowrap}
 @media (max-width:599px){.hz-stage{margin-top:14px}.hz-view{height:calc(var(--pw)*2.36)}}
+/* overlap fixes: keep the data chip clear of the label rig, let the caption wrap on small phones */
+.hz-chip{left:7%;transform:none}
+@media (max-width:440px){.hz-cap{border-radius:18px}.hz-cap>span.mono:not(.hz-live){white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}
