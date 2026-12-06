@@ -60,7 +60,7 @@
 .hz-stage.enter .hz-layer{animation:hzLayerIn 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*.14s)}
 @keyframes hzLayerIn{from{opacity:0;translate:0 40px}}
 /* leader tags, billboarded back to the viewer */
-.hz-tag{position:absolute;left:100%;top:calc(50% - 1px);display:flex;align-items:center;transform:translateZ(calc(var(--i)*1.2px + (var(--i) - 1.5)*var(--gap)*var(--ex) + 2px)) rotateZ(calc(var(--ex)*30deg)) rotateY(calc(12deg - var(--ex)*10deg - var(--tx)*14deg)) rotateX(calc(-8deg - var(--ex)*48deg - var(--ty)*7deg));transform-origin:0 50%;opacity:var(--ex);pointer-events:none}
+.hz-tag{position:absolute;left:100%;top:calc(50% - 1px);display:flex;align-items:center;transform:translateZ(calc(var(--i)*1.2px + (var(--i) - 1.5)*var(--gap)*var(--ex) + 2px)) rotateZ(calc(var(--ex)*30deg)) rotateY(calc(12deg - var(--ex)*10deg - var(--tx)*14deg)) rotateX(calc(-8deg - var(--ex)*48deg - var(--ty)*7deg));transform-origin:0 50%;opacity:clamp(0,calc(var(--ex)*2.5 - 1.5),1);pointer-events:none}
 .hz-tag>i{display:block;width:calc(var(--pw)*.28);height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 60%,var(--blue-hi)));position:relative}
 .hz-tag>i::before{content:"";position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .hz-tag-in{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-left:1px solid var(--line3);background:rgba(6,7,11,.8);white-space:nowrap}
