@@ -311,7 +311,7 @@ section.windex,section.caps,.shiplog,.about,.contact{padding-bottom:clamp(64px,9
 .cap-proof .mono{color:var(--mute)}
 .cap-proof a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;padding:8px 0;border-bottom:1.5px solid var(--rule2)}
 .cap-proof a:hover{border-color:var(--ink)}.cap-proof i{width:9px;height:9px;border-radius:50%;background:var(--acc)}
-@media (min-width:960px){.cap{grid-template-columns:80px 1.1fr 1fr;gap:12px 40px;align-items:start}.cap-n{grid-row:auto}.cap h3{grid-column:2}.cap p{grid-column:3;grid-row:1}.cap-proof{grid-column:3}}
+@media (min-width:960px){.cap{grid-template-columns:80px 1.1fr 1fr;gap:12px 40px;align-items:start}.cap-n{grid-row:1/span 2}.cap h3{grid-column:2;grid-row:1/span 2}.cap p{grid-column:3;grid-row:1}.cap p.cap-proof{grid-column:3;grid-row:2}}
 /* offers */
 .offers-sec,.process,.faq-sec{padding:var(--sec) 0;border-top:1px solid var(--rule)}
 .sec-head{display:grid;gap:14px;margin-bottom:36px}
@@ -392,7 +392,8 @@ section.windex,section.caps,.shiplog,.about,.contact{padding-bottom:clamp(64px,9
 .month .fill{display:block;width:100%;height:calc(var(--w) * 100%);background:var(--blue);border-radius:4px 4px 0 0;transition:height .9s var(--ease)}
 .month[aria-pressed=true] .fill,.month:hover .fill{background:var(--blue)}
 .ml{font:400 .62rem var(--mono);color:var(--mute)}
-@media (min-width:600px){.mh{font-size:.64rem}}
+.mh-f{display:none}
+@media (min-width:600px){.mh{font-size:.64rem}.mh-f{display:inline}.mh-s{display:none}}
 .bars{display:grid;gap:4px}
 .bar{display:grid;grid-template-columns:100px 1fr 54px;gap:4px 12px;align-items:center;padding:8px 0;text-decoration:none;border-bottom:1px solid var(--rule);font-size:.9rem;font-weight:600}
 .bar .track{height:8px;border-radius:8px;background:rgba(190,200,255,0.06);overflow:hidden}

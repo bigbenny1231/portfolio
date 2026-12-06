@@ -71,7 +71,7 @@ const monthBars = monthNames.map((name, i) => {
   const n = year.monthly[key] || 0;
   const h = monthMax ? (n / monthMax) : 0;
   return `<button type="button" class="month" data-month="${key}" aria-pressed="false" title="${name} 2026: ${n.toLocaleString()} commits">
-    <span class="mh">${n.toLocaleString()}</span>
+    <span class="mh" aria-hidden="true"><span class="mh-f">${n.toLocaleString()}</span><span class="mh-s">${n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n}</span></span>
     <span class="col" aria-hidden="true"><span class="fill" style="--w:${h.toFixed(3)}"></span></span>
     <span class="ml">${name}<span class="sr"> 2026, ${n.toLocaleString()} commits</span></span>
   </button>`;
@@ -603,7 +603,7 @@ function callForm() {
 }
 function secContact(rel, h = 'h2') {
   return `<section id="contact" class="contact" aria-labelledby="ct"><div class="wrap">
-<div class="contact-head">${ch('06', 'merge', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span>it.</span>')}
+<div class="contact-head">${ch('05', 'contact', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span>it.</span>')}
 <p class="lede">Tell me what you want to build, when you need it and a rough budget. I’ll come back with a plan and the closest thing I’ve already built.</p>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p></div>
 <div class="contact-grid">
