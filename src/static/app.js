@@ -143,7 +143,7 @@
       let on = secs[0];
       secs.forEach(s => { if (s.getBoundingClientRect().top < vh * 0.45) on = s; });
       rail.forEach(a => a.classList.toggle('on', a.dataset.ch === on.id));
-      document.body.classList.toggle('on-dark', on.id === 'work' || on.id === 'start');
+      document.body.classList.toggle('on-dark', on.id === 'work' || on.id === 'start' || on.id === 'top');
     });
   }
   req();
@@ -157,6 +157,159 @@
     return { d, t: v[0], parts };
   };
   const partsText = (parts, max = 3) => parts.slice(0, max).map(([n, c]) => `${n} ${c}`).join(' · ');
+  // ---- landing: the 2026 build history draws itself as a branch graph, then rests interactive ----
+  const hx = $('.hx');
+  if (hx) tasks.push(() => document.body.classList.toggle('past-hero', hx.getBoundingClientRect().bottom < 64));
+  if (hx && yd) (() => {
+    const band = $('.hx-band', hx), cv = $('.hx-c', hx), phones = $('.hx-phones', hx), read = $('#hx-read');
+    const dateEl = $('[data-hx-date]', hx), nEl = $('[data-hx-n]', hx);
+    const g = cv.getContext('2d'); if (!g) return;
+    const N = yd.d.length, S = yd.s, OTHER = S.length - 1;
+    // per-project day lists, first commit day, cumulative totals
+    const days = S.map(() => []), first = S.map(() => -1), cum = new Array(N); let run = 0;
+    yd.d.forEach((v, i) => { if (v) { run += v[0]; for (let k = 1; k < v.length; k += 2) { days[v[k]].push([i, v[k + 1]]); if (first[v[k]] < 0) first[v[k]] = i; } } cum[i] = run; });
+    const lanes = S.map((_, k) => k).filter(k => k !== OTHER && first[k] >= 0).sort((a, b) => first[a] - first[b]);
+    const fmtD = i => fmtDay(addDays(yd.from, i));
+    let W = 0, H = 0, dpr = 1, x0 = 0, xE = 0, yT = 0, gap = 0, laneOff = {}, rIn = 30, labels = {}; const c0 = document.createElement('canvas').getContext('2d');
+    // time axis: 35% calendar / 65% cumulative commits (18/82 on phones), so busy months get room (month ticks keep it honest)
+    let lin = 0.35; const fc = cum.map(c => c / cum[N - 1]);
+    const X = i => { i = Math.max(0, Math.min(N - 1, i)); return x0 + (xE - x0) * (lin * i / (N - 1) + (1 - lin) * fc[i]); };
+    const months = []; for (let i = 0; i < N; i++) { const d = addDays(yd.from, i); if (d.endsWith('-01')) months.push([i, new Date(d + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })]); }
+    const ss = t => t * t * (3 - 2 * t);
+    const laneY = (k, x) => {
+      const xs = X(first[k]), yk = yT + laneOff[k] * gap, r2 = 22 + Math.abs(laneOff[k]) * 7;
+      if (x < xs) return null;
+      if (x < xs + rIn) return yT + (yk - yT) * ss((x - xs) / rIn);
+      if (x > xE - r2) return yT + (yk - yT) * ss(Math.max(0, (xE - x) / r2));
+      return yk;
+    };
+    const geo = () => {
+      const r = band.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pr = phones.getBoundingClientRect(); const pl = Math.min(pr.left, ...[...phones.children].map(p => pr.left + p.offsetLeft));
+      lin = W < 700 ? 0.18 : 0.35; x0 = -6; xE = Math.max(W * 0.46, pl - r.left - (W < 700 ? 8 : 30));
+      const above = Math.ceil(lanes.length / 2), below = lanes.length - above;
+      gap = Math.min(W < 700 ? 24 : 30, (H - 26) / (lanes.length + 1));
+      yT = 12 + gap * (above + 0.5);
+      lanes.forEach((k, j) => { laneOff[k] = j % 2 === 0 ? -(j / 2 + 1) : (j + 1) / 2; });
+      if (below > above) yT = H / 2;
+      rIn = W < 700 ? 22 : 36;
+      c0.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; const boxes = [];
+      labels = {}; lanes.forEach(k => { const lx = X(first[k]) + rIn + 3, ly = laneY(k, Math.min(lx + 2, xE)) - 6, w = c0.measureText(S[k].n).width, b = [lx - 2, ly - 10, lx + w + 2, ly + 2];
+        if (lx + w > xE + (W < 700 ? 0 : 34) || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b); labels[k] = [lx, ly]; });
+      hx.style.setProperty('--hx', `${r.left - hx.getBoundingClientRect().left + xE}px`); hx.style.setProperty('--hy', `${r.top - hx.getBoundingClientRect().top + yT}px`);
+    };
+    const lighten = (hex, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
+    const col = S.map(x => lighten(x.c, 0.18)), colHi = S.map(x => lighten(x.c, 0.55));
+    const rad = c => Math.min(W < 700 ? 3.6 : 4.6, 1.05 + Math.sqrt(c) * (W < 700 ? 0.36 : 0.46));
+    // draw the graph up to headX (in px); pop = recent nodes swell as the head passes
+    const draw = (c, headX, pop) => {
+      c.clearRect(0, 0, W, H);
+      // main
+      c.lineCap = 'round'; c.lineWidth = 2; c.strokeStyle = 'rgba(236,232,224,.34)';
+      c.beginPath(); c.moveTo(x0, yT); c.lineTo(Math.min(headX, xE), yT); c.stroke();
+      if (headX >= xE) { c.setLineDash([3, 5]); c.strokeStyle = 'rgba(236,232,224,.22)'; c.beginPath(); c.moveTo(xE, yT); c.lineTo(W + 4, yT); c.stroke(); c.setLineDash([]); }
+      // other repos: small nodes on main
+      c.fillStyle = 'rgba(236,232,224,.42)';
+      for (const [i, n] of days[OTHER]) { const x = X(i); if (x > headX) break; c.beginPath(); c.arc(x, yT, Math.min(2.2, .8 + Math.sqrt(n) * .25), 0, 7); c.fill(); }
+      // branches
+      for (const k of lanes) {
+        const xs = X(first[k]); if (xs > headX) continue;
+        const end = Math.min(headX, xE);
+        c.strokeStyle = col[k]; c.globalAlpha = .78; c.lineWidth = W < 700 ? 2 : 2.4; c.beginPath();
+        for (let x = xs; x <= end; x += 3) { const y = laneY(k, x); x === xs ? c.moveTo(x, y) : c.lineTo(x, y); }
+        c.lineTo(end, laneY(k, end)); c.stroke(); c.globalAlpha = 1;
+        // commit nodes
+        for (const [i, n] of days[k]) {
+          const x = X(i); if (x > headX) break; const y = laneY(k, x); let r = rad(n);
+          const age = headX - x;
+          if (pop && age < 26) { const t = 1 - age / 26; c.fillStyle = colHi[k]; c.globalAlpha = .28 * t; c.beginPath(); c.arc(x, y, r * (2.6 + 2 * t), 0, 7); c.fill(); c.globalAlpha = 1; r *= 1 + t * 0.9; }
+          c.fillStyle = col[k]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        }
+        // label at the real fork point (placed once without collisions), fading in as the branch appears
+        const L = labels[k]; const lx = L ? L[0] : 0, ly = L ? L[1] : 0;
+        if (L && headX > lx) { c.globalAlpha = Math.min(1, (headX - lx) / 50); c.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; c.textAlign = 'left'; c.fillStyle = colHi[k]; c.fillText(S[k].n, lx, ly); c.globalAlpha = 1; }
+      }
+      // month ticks under main
+      c.font = `500 ${W < 700 ? 8.5 : 10}px JBMono, ui-monospace, monospace`; c.textAlign = 'center'; c.fillStyle = 'rgba(167,161,150,.6)';
+      let lastX = -99; for (const [i, mn] of months) { const x = X(i); if (x > headX || x - lastX < (W < 700 ? 26 : 40)) continue; lastX = x; c.fillRect(x - .5, H - 18, 1, 4); c.fillText(mn, x, H - 4); }
+      // HEAD
+      if (headX >= xE) { c.fillStyle = '#0b0b10'; c.strokeStyle = '#8a94ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(xE, yT, 6.5, 0, 7); c.fill(); c.stroke(); c.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; c.textAlign = 'left'; c.fillStyle = '#c9cdff'; c.fillText('HEAD', xE + 11, yT - 9); }
+    };
+    let stat = null; // cached static layer for the resting state
+    const bake = () => { stat = document.createElement('canvas'); stat.width = cv.width; stat.height = cv.height; const c = stat.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(c, W + 10, false); };
+    // state
+    const T = reduce ? 1300 : 1750; let t0 = 0, phase = 'wait', visible = true, raf = 0;
+    const pulses = []; let lastSpawn = 0, mergeAt = 0, scrubX = null, scrubA = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0; // tilt / pointer targets and current
+    const setRead = (i, live) => { dateEl.textContent = live ? fmtD(i) : '2026'; nEl.textContent = cum[i].toLocaleString('en-US'); };
+    const frame = now => {
+      raf = 0; if (!visible) return;
+      if (phase === 'intro') {
+        const t = Math.min(1, (now - t0) / T), p = reduce ? t : 1 - Math.pow(1 - t, 2.1);
+        const headX = x0 + (xE - x0) * p;
+        draw(g, headX, !reduce);
+        if (!reduce) { // the moving head
+          const hg = g.createRadialGradient(headX, yT, 0, headX, yT, 46); hg.addColorStop(0, 'rgba(138,148,255,.9)'); hg.addColorStop(.25, 'rgba(43,59,255,.35)'); hg.addColorStop(1, 'rgba(43,59,255,0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(headX, yT, 46, 0, 7); g.fill();
+        }
+        const di = Math.min(N - 1, Math.max(0, Math.round(p * (N - 1)))); setRead(di, true);
+        if (t > 0.72 && !phones.classList.contains('in')) phones.classList.add('in');
+        if (t >= 1) { phase = 'rest'; mergeAt = now; bake(); hx.classList.add('merged'); setTimeout(() => { hx.classList.add('rest'); setRead(N - 1, false); }, 900); }
+      }
+      if (phase === 'rest') {
+        g.clearRect(0, 0, W, H); g.drawImage(stat, 0, 0, W, H);
+        const since = now - mergeAt;
+        if (since < 1400) { const q = since / 1400; g.strokeStyle = `rgba(138,148,255,${(1 - q) * .9})`; g.lineWidth = 2; g.beginPath(); g.arc(xE, yT, 7 + q * (W < 700 ? 90 : 160), 0, 7); g.stroke(); }
+        if (!reduce) {
+          // commits keep flowing into HEAD
+          if (now - lastSpawn > 260 && pulses.length < 7) { lastSpawn = now; const k = lanes[(Math.random() * lanes.length) | 0]; pulses.push({ k, x: Math.max(X(first[k]) + rIn, xE - (W < 700 ? 150 : 320) * (0.5 + Math.random() * 0.5)), v: (W < 700 ? 70 : 120) * (0.8 + Math.random() * 0.5) }); }
+          for (let j = pulses.length - 1; j >= 0; j--) {
+            const q = pulses[j]; q.x += q.v / 60; if (q.x >= xE) { pulses.splice(j, 1); continue; }
+            const y = laneY(q.k, q.x); g.fillStyle = colHi[q.k]; g.globalAlpha = .25; g.beginPath(); g.arc(q.x, y, 6, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(q.x, y, 2.2, 0, 7); g.fill();
+          }
+          const br = 9 + Math.sin(now / 520) * 2.5; g.strokeStyle = 'rgba(138,148,255,.5)'; g.lineWidth = 1.5; g.beginPath(); g.arc(xE, yT, br, 0, 7); g.stroke();
+        }
+        // scrub line
+        if (scrubX !== null || scrubA > 0) {
+          scrubA = scrubX !== null ? Math.min(1, scrubA + .2) : Math.max(0, scrubA - .06);
+          const sx = scrubX ?? lastScrub; const i = Math.min(N - 1, Math.max(0, Math.round((sx - x0) / (xE - x0) * (N - 1)))); const x = X(i);
+          g.globalAlpha = scrubA; g.strokeStyle = 'rgba(236,232,224,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - 4); g.stroke();
+          const v = yd.d[i]; if (v) for (let k = 1; k < v.length; k += 2) { const kk = v[k], y = kk === OTHER ? yT : laneY(kk, x); if (y == null) continue; g.strokeStyle = colHi[kk]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rad(v[k + 1]) + 4, 0, 7); g.stroke(); }
+          g.globalAlpha = 1;
+        }
+      }
+      // tilt / pointer parallax (compositor transforms only)
+      if (!reduce) { cx += (tx - cx) * .08; cy += (ty - cy) * .08; phones.style.transform = `rotateY(${(cx * 9).toFixed(2)}deg) rotateX(${(-cy * 6).toFixed(2)}deg) translate3d(${(cx * 6).toFixed(1)}px,${(cy * 4).toFixed(1)}px,0)`; cv.style.transform = `translate3d(${(-cx * 5).toFixed(1)}px,${(-cy * 3).toFixed(1)}px,0)`; }
+      const busy = phase === 'intro' || !reduce || scrubA > 0 || (now - mergeAt < 1400);
+      if (busy) raf = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+    let lastScrub = 0;
+    const scrub = e => { const r = band.getBoundingClientRect(); const x = e.clientX - r.left; if (x < x0 || phase !== 'rest') return; const tx = Math.min(xE, x); let lo = 0, hi = N - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (X(md) < tx) lo = md + 1; else hi = md; } const i = lo > 0 && tx - X(lo - 1) < X(lo) - tx ? lo - 1 : lo; scrubX = lastScrub = X(i); const v = yd.d[i];
+      const parts = []; if (v) for (let k = 1; k < v.length && parts.length < 3; k += 2) parts.push(`${S[v[k]].n} ${v[k + 1]}`);
+      read.innerHTML = `<b>${fmtD(i)}</b> · <b>${v ? v[0] : 0}</b> commit${v && v[0] === 1 ? '' : 's'}${parts.length ? ' · ' + parts.join(' · ') : ' · a rest day'}`; kick(); };
+    let scrubT = 0;
+    const unscrub = () => { scrubX = null; clearTimeout(scrubT); scrubT = setTimeout(() => { if (scrubX === null) read.innerHTML = `<b data-hx-date>2026</b> · <b data-hx-n>${cum[N - 1].toLocaleString('en-US')}</b> commits · ${read.dataset.days} build days<span class="hx-hint"><span class="dot"> · </span>drag the graph ↔</span>`; }, 1600); kick(); };
+    read.dataset.days = (read.textContent.match(/(\d+) build days/) || [])[1] || '';
+    band.addEventListener('pointerdown', e => { scrub(e); });
+    band.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || e.buttons || e.pressure) scrub(e); });
+    band.addEventListener('pointerleave', unscrub); band.addEventListener('pointerup', e => { if (e.pointerType === 'touch') unscrub(); }); band.addEventListener('pointercancel', unscrub);
+    if (!reduce) {
+      hx.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = hx.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; kick(); });
+      hx.addEventListener('pointerleave', () => { tx = ty = 0; kick(); });
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = clamp(e.gamma / 25, -1, 1); ty = clamp(((e.beta || 45) - 45) / 30, -1, 1); kick(); }, { passive: true });
+      // drag on a phone screen tilts the stack too
+      band.addEventListener('touchmove', e => { const t = e.touches[0], r = band.getBoundingClientRect(); tx = clamp(((t.clientX - r.left) / r.width - .5) * 2, -1, 1); kick(); }, { passive: true });
+      band.addEventListener('touchend', () => { tx = 0; kick(); }, { passive: true });
+    }
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; kick(); }).observe(hx);
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden; kick(); });
+    let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const pw = W; geo(); if (phase === 'rest') bake(); if (pw) kick(); }, 120); }).observe(band);
+    // start after the first paint so the text (LCP) is never held back
+    geo();
+    requestAnimationFrame(() => requestAnimationFrame(now => { t0 = now; phase = 'intro'; kick(); }));
+  })();
   // waveform scrub
   const plot = $('#wave-plot');
   if (plot && yd) {

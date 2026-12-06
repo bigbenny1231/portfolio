@@ -232,7 +232,7 @@ const navHtml = (rel, active) => {
 <details class="menu"><summary aria-label="Menu"><span class="burger" aria-hidden="true"><i></i><i></i></span></summary><nav class="menu-sheet" aria-label="Menu"><a href="${rel || './'}"${active === 'home' ? ' aria-current="page"' : ''}>Home</a>${links}<a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a></nav></details>`;
 };
 function head({ title, desc, rel, url, og, accent = '#2b3bff', extraHead = '', active = '', theme = 'paper' }) {
-  return `<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8">
+  return `<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><script>document.documentElement.className="js"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}"><meta name="theme-color" content="#eeeae2">
@@ -278,15 +278,22 @@ const askFine = 'Loads on tap to keep this page fast. Voice or text, powered by 
 const devPhone = (slug, rel, alt, { eager = false, lazyData = false, sizes = '(min-width:960px) 300px, 46vw', vt = '' } = {}) => `<div class="dev"${vt ? ` style="view-transition-name:${vt}"` : ''}><div class="dev-screen"><img ${lazyData ? 'data-src' : 'src'}="${phoneSrc(slug, rel)}" ${lazyData ? 'data-srcset' : 'srcset'}="${phoneSet(slug, rel)}" sizes="${sizes}" alt="${esc(alt)}" width="560" height="1212" decoding="async"${eager ? ' fetchpriority="high"' : lazyData ? '' : ' loading="lazy"'}></div><span class="dev-island" aria-hidden="true"></span></div>`;
 // ---- home ----
 function hero(rel) {
-  const ln = (parts, cls = '') => `<span class="ln${cls}">${parts.map(x => `<span>${x}</span>`).join(' ')}</span>`;
-  return `<section class="hero" id="top" aria-labelledby="h"><div class="wrap">
-<p class="hero-meta"><span class="live-dot" aria-hidden="true"></span><span>${esc(site.availability)}</span><span class="mono">Michigan, USA · ET</span></p>
-<h1 id="h" class="hero-title"><span class="ln"><span>I design</span> <span>and build</span></span> <span class="ln"><span>complete apps,</span> <span>AI agents</span></span> <span class="ln"><span>and games.</span> <span class="fast">Fast.</span></span></h1>
-<div class="hero-row">
-<p class="lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
-<div class="cta-row"><a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a><a class="btn btn-ghost" href="#work">See the proof</a></div>
+  // Masked kinetic headline (CSS-only, paints with the first frame), then a live branch graph drawn on canvas
+  // from the real 2026 commit data (#yr-data), merging into HEAD where real app screens assemble.
+  const m = (t, k, cls = '') => `<span class="hm${cls}" style="--k:${k}"><span>${t}</span></span>`;
+  const phones = ['oath-table', 'onair', 'sntry', 'lastword'];
+  return `<section class="hx" id="top" aria-labelledby="h">
+<div class="hx-bloom" aria-hidden="true"></div>
+<div class="wrap hx-in">
+<p class="hx-meta"><span class="live-dot" aria-hidden="true"></span><span>${esc(site.availability)}</span><span class="mono">Michigan, USA · ET</span></p>
+<h1 id="h" class="hx-title"><span class="ln">${m('I design', 0)} ${m('and build', 1)}</span> <span class="ln">${m('complete apps,', 2)} ${m('AI agents', 3)}</span> <span class="ln">${m('and games.', 4)} ${m('<span class="fast">Fast.</span>', 5, ' hm-fast')}</span></h1>
+<div class="hx-band" aria-hidden="true">
+<canvas class="hx-c"></canvas>
+<div class="hx-phones">${phones.map((s, i) => `<div class="hx-ph" style="--i:${i}"><div class="dev"><div class="dev-screen"><img src="${rel}assets/img/${small320[s]}" alt="" width="320" height="692" loading="lazy" decoding="async" fetchpriority="low"></div><span class="dev-island"></span></div></div>`).join('')}</div>
 </div>
-${waveFig()}
+<p class="hx-read mono" id="hx-read"><b data-hx-date>2026</b> · <b data-hx-n>${total.toLocaleString('en-US')}</b> commits · ${activeDays} build days<span class="hx-hint" data-hx-hint><span class="dot"> · </span>drag the graph ↔</span></p>
+<div class="hx-foot"><p class="hx-lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
+<div class="cta-row"><a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a><a class="btn btn-ghost-inv" href="#work">See the proof</a></div></div>
 </div></section>`;
 }
 function manifesto(rel) {
