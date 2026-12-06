@@ -59,7 +59,7 @@ export const depth = {
       ],
       code: { file: 'contracts/libraries/PQC.sol', lang: 'solidity', src: 'heirloom.sol', public: true, url: 'https://github.com/bigbenny1231/Heirloom/blob/dca290bc60c444b102fd052bcdbcd693a0de04a5/contracts/libraries/PQC.sol#L17-L29' },
     },
-    tests: '342 tests: 192 contract (including fuzz and invariant), 53 simulator, 48 script and 49 app. A reviewer’s mutation run caught 39 of 42 planted bugs; the last 3 now have tests too.',
+    tests: '342 tests: 192 contract (including fuzz and invariant), 53 simulator, 48 script and 49 app. A reviewer’s mutation run caught 39 of 42 planted bugs, and the survivors now have exact-boundary tests.',
   },
   lastword: {
     plain: 'An estate vault for crypto and AI agents. Your phone sends a heartbeat; when it stops, your heirs are paid on four networks and your AI agent’s spending key is deleted.',
@@ -70,11 +70,11 @@ export const depth = {
       solution: [
         'An agent can only call agent_pay, with a NEAR key scoped to that one method. Every payment then passes policy_check: the vault must be alive, the receiver allow-listed, and the amount under both the per-payment and rolling daily caps.',
         'The moment the vault stops being alive, every agent payment is refused, and settlement deletes the agent key.',
-        'A seven-attack suite runs against the live contract: six are stopped outright, and the seventh is held to the daily cap.',
+        'On the live contract, a prompt-injected agent is refused by the wallet wrapper, and again by the contract itself with the wrapper switched off. An offline seven-attack suite stops six attacks outright and holds the seventh to the daily cap.',
       ],
       code: { file: 'contracts/dmw/src/lib.rs', lang: 'rust', src: 'lastword.rs', public: true, url: 'https://github.com/bigbenny1231/Will-wallet/blob/3c06ea8367648c2ca436e49a9263f36e7945a2b4/contracts/dmw/src/lib.rs#L2032-L2054' },
     },
-    tests: '170+ Rust contract tests, a seven-attack suite, and eight documented review passes by reviewers who hadn’t written the code, with every Critical and High finding fixed and covered by a named regression test.',
+    tests: '170+ Rust contract tests, an offline seven-attack suite, and eight documented review passes by reviewers who hadn’t written the code, with every Critical and High finding fixed and covered by a named regression test.',
   },
   'driven-grow': {
     plain: 'A working lab runs its tasks, shifts, reports and stockroom from the phones staff already carry, installed from a link. It keeps working with no signal and syncs when the connection comes back.',
@@ -110,8 +110,8 @@ export const depth = {
 
 // "How I think": the approach layer, each principle backed by real projects.
 export const principles = [
-  { k: 'Scope', t: 'Ship the smallest real thing first, then widen it.', d: 'Every project starts as something people can open on a phone, on a real URL, as early as possible. Then it grows in steps you can see.', ev: [['Onair', 'onair', 'went from a front-end baseline on Nov 22 to a full Solana devnet stack on Dec 4'], ['Driven Grow', 'driven-grow', 'pilots its inventory edition with staff first, with the full Lab Hub built and kept ready alongside it']] },
-  { k: 'Security', t: 'Put the rules where they can’t be skipped.', d: 'In the contract, the database or the key itself, not in a screen someone can route around. And when an answer looks wrong, fail closed.', ev: [['Sntry.Fun', 'sntry', 'checks the badge inside every coin’s transfer'], ['Civicard', 'civicard', 'rejects unofficial sources in the database'], ['Heirloom', 'heirloom', 'reverts when the post-quantum check can’t answer']] },
-  { k: 'People first', t: 'If it needs a wallet to understand, it isn’t done.', d: 'Most people who matter to your product will never install a wallet. So every product has a way in that works from a link, in plain words.', ev: [['Heirloom', 'heirloom', 'runs the real contract in your browser, wallet-free'], ['LastWord', 'lastword', 'has a three-minute guest run'], ['Oath Table', 'oath-table', 'uses one-link invites with no account']] },
-  { k: 'AI leverage', t: 'I direct a team of AI agents, and I own every decision.', d: 'I choose the idea, set the product and architecture rules, and approve the spec before code is written. Builder agents write much of the code; separate reviewer agents check each part against the spec and can block it; nothing merges without passing the tests. That’s how one accountable builder ships at team speed.', ev: [['Heirloom', 'heirloom', 'documents the whole workflow in its AI_USAGE.md'], ['LastWord', 'lastword', 'went through eight review passes by reviewers who hadn’t written the code']] },
+  { k: 'Scope', t: 'Ship the smallest real thing first, then widen it.', d: 'Every project starts as something you can open on a phone, at a real URL, as early as possible. Then it grows in steps you can see.', ev: [['Onair', 'onair', 'went from a front-end baseline on Nov 22 to a full Solana devnet stack on Dec 4'], ['Driven Grow', 'driven-grow', 'pilots its inventory app with staff first, with the full Lab Hub built and ready alongside it']] },
+  { k: 'Security', t: 'Put the rules where they can’t be skipped.', d: 'In the contract, the database or the key itself, not in a screen someone can route around. When in doubt, the system refuses.', ev: [['Sntry.Fun', 'sntry', 'checks the badge inside every coin’s transfer'], ['Civicard', 'civicard', 'rejects unofficial sources in the database'], ['Heirloom', 'heirloom', 'reverts when the post-quantum check can’t answer']] },
+  { k: 'People first', t: 'If it needs a wallet to understand, it isn’t done.', d: 'Most of your users will never install a crypto wallet. So every product has a way in that works from a link, in plain words.', ev: [['Heirloom', 'heirloom', 'runs the real contract in your browser, wallet-free'], ['LastWord', 'lastword', 'has a three-minute guest run'], ['Oath Table', 'oath-table', 'uses one-link invites with no account']] },
+  { k: 'AI leverage', t: 'I direct a team of AI agents, and I own every decision.', d: 'I set the product and architecture rules and approve the spec before any code is written. AI builder agents write much of the code. Separate reviewer agents check it against the spec and can block it, and nothing merges until the tests pass. That’s how one accountable builder ships at team speed.', ev: [['Heirloom', 'heirloom', 'documents the whole workflow in its AI_USAGE.md'], ['LastWord', 'lastword', 'went through eight review passes by reviewers who hadn’t written the code']] },
 ];

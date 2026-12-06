@@ -282,43 +282,85 @@ const askFine = 'Loads on tap to keep this page fast. Voice or text, powered by 
 const devPhone = (slug, rel, alt, { eager = false, lazyData = false, sizes = '(min-width:960px) 300px, 46vw', vt = '' } = {}) => `<div class="dev"${vt ? ` style="view-transition-name:${vt}"` : ''}><div class="dev-screen"><img ${lazyData ? 'data-src' : 'src'}="${phoneSrc(slug, rel)}" ${lazyData ? 'data-srcset' : 'srcset'}="${phoneSet(slug, rel)}" sizes="${sizes}" alt="${esc(alt)}" width="560" height="1212" decoding="async"${eager ? ' fetchpriority="high"' : lazyData ? '' : ' loading="lazy"'}></div><span class="dev-island" aria-hidden="true"></span></div>`;
 // ---- home ----
 function hero(rel) {
-  // Masked kinetic headline (CSS-only, paints with the first frame), then a live branch graph drawn on canvas
-  // from the real 2026 commit data (#yr-data), merging into HEAD where real app screens assemble.
-  const m = (t, k, cls = '') => `<span class="hm${cls}" style="--k:${k}"><span>${t}</span></span>`;
-  const phones = ['oath-table', 'onair', 'sntry', 'lastword'];
-  return `<section class="hx" id="top" aria-labelledby="h">
-<div class="hx-sky" aria-hidden="true"></div><div class="hx-bloom" aria-hidden="true"></div>
-<svg class="hx-tail" aria-hidden="true" width="0" height="0"><defs><linearGradient id="hxTailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3a8" stop-opacity=".75"/><stop offset=".45" stop-color="#9aa5ff" stop-opacity=".38"/><stop offset="1" stop-color="#9aa5ff" stop-opacity=".42"/></linearGradient></defs><path d="M0 0"/></svg><i class="hx-spark" aria-hidden="true"></i>
-<div class="wrap hx-in">
+  // v14 hero: an exploded view of a real product. Four layers (blueprint, code, data, live screen) separate like a
+  // technical drawing, then snap together into the shipped app, cycling through six products. CSS 3D + one small
+  // WebGL backdrop; static exploded drawing for reduced motion.
+  const HZ = [
+    ['oath-table', 'Voice-first game table', 'Next.js · Python voice agent', 'Committed-seed dice'],
+    ['onair', 'Broadcast design system', 'Rust · 7 Anchor programs', 'Proof of Moment on chain'],
+    ['heirloom', 'Wallet-free phone demo', 'Solidity · 342 tests', 'Post-quantum signatures'],
+    ['sntry', 'Sntry 2.0 redesign', 'Next.js · 275 API routes', '55 contracts on Monad'],
+    ['civicard', 'Same sections for everyone', 'Next.js · Supabase Postgres', 'A source on every line'],
+    ['lastword', 'Phone app, paired by QR', 'Rust · locked contract', 'Heirs paid on four networks'],
+  ];
+  const KW = /\b(pub|fn|let|mut|if|else|return|require|function|internal|view|virtual|override|const|async|await|export|import|from|select|where|create|table|policy|using|insert|into|values|uint256|address|bool|struct|match|Ok|Err|Result|self|new|for|in|of|and|or|not|null|true|false)\b/g;
+  const codeLines = (slug) => {
+    const src = fs.readFileSync(`src/code/${depth[slug].hard.code.src}`, 'utf8').split('\n').filter(l => l.trim()).slice(0, 18);
+    const ind = Math.min(...src.map(l => l.match(/^ */)[0].length));
+    return src.map(l => esc(l.slice(ind)).replace(KW, '<b>$1</b>').replace(/(\/\/.*)$/, '<i>$1</i>')).join('\n');
+  };
+  const items = HZ.map(([slug, bp, code, data]) => { const p = projects.find(x => x.slug === slug); return { slug, name: p.name, status: p.status.label, brand: p.brand, img: `${rel}assets/img/${man[slug].phone['560'][0]}`, href: `${rel}work/${slug}/`, code: codeLines(slug), tags: [bp, code, data, p.status.label] }; });
+  const f = items[0];
+  const L = ['Blueprint', 'Code', 'Data', 'Live'];
+  const tag = (i) => `<span class="hz-tag" style="--i:${i}"><i aria-hidden="true"></i><span class="hz-tag-in"><b class="mono">${pad2(i + 1)} ${L[i]}</b><span data-tag="${i}">${esc(f.tags[i])}</span></span></span>`;
+  const bp = `<svg class="hz-bp" viewBox="0 0 200 433" aria-hidden="true" focusable="false"><defs><pattern id="hzg" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="currentColor" stroke-width=".35" opacity=".35"/></pattern></defs><rect x="1" y="1" width="198" height="431" rx="26" fill="url(#hzg)"/>
+<g class="hz-draw" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+<rect pathLength="1" x="1" y="1" width="198" height="431" rx="26"/><rect pathLength="1" x="74" y="12" width="52" height="13" rx="6.5"/>
+<path pathLength="1" d="M16 44H120M162 44H184"/><rect pathLength="1" x="16" y="62" width="168" height="118" rx="10"/><path pathLength="1" d="M16 62L184 180M184 62L16 180"/>
+<path pathLength="1" d="M16 202H150M16 216H178M16 230H118"/><rect pathLength="1" x="16" y="252" width="80" height="70" rx="8"/><rect pathLength="1" x="104" y="252" width="80" height="70" rx="8"/>
+<rect pathLength="1" x="16" y="340" width="168" height="34" rx="17"/><path pathLength="1" d="M28 404H52M88 404H112M148 404H172"/></g>
+<g class="hz-dim" fill="none" stroke="currentColor" stroke-width=".7"><path d="M-14 1V432M-18 1H-10M-18 432H-10"/><path d="M1 446H199M1 442V450M199 442V450"/></g>
+<text class="hz-dimt" x="100" y="460" text-anchor="middle">390</text><text class="hz-dimt" x="-22" y="220" text-anchor="middle" transform="rotate(-90 -22 220)">844</text></svg>`;
+  const net = `<svg class="hz-net" viewBox="0 0 200 433" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1">
+${[[40, 80, 150, 70], [150, 70, 100, 170], [40, 80, 100, 170], [100, 170, 50, 270], [100, 170, 160, 260], [50, 270, 160, 260], [50, 270, 90, 360], [160, 260, 90, 360], [90, 360, 150, 395]].map(([a, b, c, d], k) => `<path class="hz-edge" style="--k:${k}" pathLength="1" d="M${a} ${b}L${c} ${d}"/>`).join('')}</g>
+${[[40, 80, 7], [150, 70, 9], [100, 170, 14], [50, 270, 8], [160, 260, 10], [90, 360, 11], [150, 395, 6]].map(([x, y, r], k) => `<circle class="hz-node" style="--k:${k}" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</svg>`;
+  return `<section class="hz" id="top" aria-labelledby="h" style="--acc:${f.brand}">
+<canvas class="hz-gl" aria-hidden="true"></canvas><div class="hz-sky" aria-hidden="true"></div>
+<div class="wrap hz-in">
+<div class="hz-head">
 <p class="hx-meta"><span class="live-dot" aria-hidden="true"></span><span>${esc(site.availability)}</span><span class="mono">Michigan, USA · ET</span></p>
-<h1 id="h" class="hx-title"><span class="ln">${m('I design', 0)} ${m('and build', 1)}</span> <span class="ln">${m('complete apps,', 2)} ${m('AI agents', 3)}</span> <span class="ln">${m('and games.', 4)} ${m('<span class="fast">Fast.</span>', 5, ' hm-fast')}</span></h1>
-<div class="hx-band" aria-hidden="true">
-<canvas class="hx-c"></canvas>
-<div class="hx-phones">${phones.map((s, i) => `<div class="hx-ph" style="--i:${i}" data-n="${esc(projects.find(p => p.slug === s).name)}"><div class="dev"><i class="glare"></i><div class="dev-screen"><img src="${rel}assets/img/${small320[s]}" alt="" width="320" height="692" loading="lazy" decoding="async" fetchpriority="low"></div><span class="dev-island"></span></div></div>`).join('')}</div><div class="hx-floor"></div><div class="hx-tip"></div>
+<p class="hz-eye mono">Apps <i>·</i> AI agents <i>·</i> Games <i>·</i> Blockchain</p>
+<h1 id="h" class="hz-title"><span class="hz-ln"><span>Every layer.</span></span> <span class="hz-ln"><span>One <em>builder.</em></span></span></h1>
 </div>
-<p class="hx-read mono" id="hx-read"><b data-hx-date>2026</b> · <b data-hx-n>${total.toLocaleString('en-US')}</b> commits · ${activeDays} build days<span class="hx-hint" data-hx-hint><span class="dot"> · </span>drag the graph ↔</span></p>
-<div class="hx-foot"><p class="hx-lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
-<div class="cta-row"><a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a><a class="btn btn-ghost-inv" href="#work">See the proof</a></div></div>
-</div></section>`;
+<div class="hz-stage" data-hz>
+<div class="hz-view"><div class="hz-rig">
+<div class="hz-shadow" aria-hidden="true"></div>
+<div class="hz-layer hz-l0" style="--i:0" aria-hidden="true">${bp}</div>
+<div class="hz-layer hz-l1" style="--i:1" aria-hidden="true"><pre class="hz-code mono" data-code>${f.code}</pre></div>
+<div class="hz-layer hz-l2" style="--i:2" aria-hidden="true">${net}<span class="hz-chip mono" data-tag2>${esc(f.tags[2])}</span></div>
+<div class="hz-layer hz-l3" style="--i:3"><img data-shot src="${f.img}" alt="${esc(f.name)} on a phone" width="560" height="1212" decoding="async" fetchpriority="high"><span class="hz-glare" aria-hidden="true"></span></div>
+</div>
+<div class="hz-rig hz-rig-tags" aria-hidden="true">${L.map((_, i) => tag(i)).join('')}</div></div>
+<a class="hz-cap" data-cap href="${f.href}"><span class="hz-live mono" aria-hidden="true"${/^live\b/i.test(f.status) ? '' : ' hidden'}>Live</span><b data-name>${esc(f.name)}</b><span class="mono" data-status>${esc(f.status)}</span><span class="hz-go" aria-hidden="true">${icon.arrow}</span></a>
+<div class="hz-picks" role="group" aria-label="Show another product">${items.map((it, i) => `<button type="button" class="hz-pick" data-i="${i}" aria-pressed="${i ? 'false' : 'true'}" style="--c:${it.brand}"><span class="sr">${esc(it.name)}</span><i aria-hidden="true"></i></button>`).join('')}</div>
+</div>
+<div class="hz-body">
+<p class="hz-sub">I design, build and launch your app, AI assistant, game or blockchain product, from the first sketch to a live link you can tap. In weeks, not months.</p>
+<div class="cta-row"><a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a><a class="btn btn-ghost-inv" href="#work">See the live work</a></div>
+<ul class="hz-proof mono" aria-label="Proof"><li><b>7</b> products, each with a live link</li><li>Sntry.Fun live on <b>Monad mainnet</b></li><li>Onair’s devnet stack built in <b>13 days</b></li></ul>
+</div>
+</div>
+<script type="application/json" id="hz-data">${JSON.stringify(items).replace(/</g, '\\u003c')}</script>
+</section>`;
 }
 function manifesto(rel) {
   const names = ['Sntry.Fun', 'Onair', 'Oath Table', 'Heirloom', 'LastWord', 'Civicard'];
   let i = 0;
   const words = about.body[0].split(/\s+/).map(w => { const hl = names.some(n => n.split(' ').some(part => w.replace(/[,.;]/g, '') === part)); return `<span class="w${hl ? ' hl' : ''}" style="--i:${i++}">${esc(w)}</span>`; }).join(' ');
   return `<section class="mani" id="about" aria-labelledby="mh"><div class="wrap">
-${ch('01', 'init', 'Who I am')}
+${ch('03', 'about', 'Who I am')}
 <h2 id="mh" class="mani-h">${esc(about.heading)}</h2>
 <p class="mani-p" style="--n:${i}">${words}</p>
 <div class="mani-foot"><p class="mani-p2">${esc(about.body[1])}</p>
-<dl class="mani-facts"><div><dt class="mono">Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt class="mono">Works</dt><dd>Remotely, hands-on, with weekly demos (live or recorded)</dd></div><div><dt class="mono">Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
+<dl class="mani-facts"><div><dt class="mono">Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt class="mono">Works</dt><dd>Remotely, hands-on, with a demo every week</dd></div><div><dt class="mono">Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
 <a class="link-arrow" href="${rel}about/">My story and how I work ${icon.right}</a></div>
 </div></section>`;
 }
 function logSec(rel) {
   return `<section class="logsec" id="shiplog" aria-labelledby="lg"><div class="wrap">
-${ch('04', 'log', 'The year in commits')}
+${ch('04', 'record', 'The year in commits')}
 <div class="log-grid2"><div class="log-copy"><h2 id="lg" class="h2">Consistency you can check.</h2>
-<p class="lede">Every spoke is a day of 2026, straight from my GitHub, coloured by the project that got the most work that day. Automated bot commits are left out; private repos show as counts and dates only.</p>
+<p class="lede">Every spoke is a day of 2026 I shipped code, straight from my GitHub and coloured by project. Bot commits are left out, and private repos show counts and dates only.</p>
 </div>
 ${ringFig(rel)}
 <div class="log-stats">${statRow()}
@@ -351,7 +393,7 @@ const SB = {
     'onair': 'A phone-first app on a static link: tap it and you are watching a live room in seconds, with on-chain proof.',
     'sntry': 'A meme token platform live on Monad mainnet, with its protections written into the contracts.',
     'heirloom': 'A hackathon dapp judges can try on a phone, wallet-free, running the real contract bytecode.',
-    'lastword': 'A guardrailed AI agent wallet and an installable web app, built during the two-week NEAR Hackathon.',
+    'lastword': 'An AI agent wallet with hard spending limits, plus a phone app, built during the two-week NEAR Hackathon.',
   },
   pace: {
     asap: 'Typical pace: a live preview link from week one. The fastest starting point is the Two-week MVP package.',
@@ -376,25 +418,25 @@ function planner(rel) {
     projects: Object.fromEntries(projects.map(p => [p.slug, { name: p.name, tone: p.status.tone, status: p.status.label, accent: p.accent, img: `assets/img/${small320[p.slug]}` }])),
     offers: Object.fromEntries(offers.map(o => [o.id, { name: o.name, outcomes: o.outcomes.slice(0, 3) }])) };
   return `<section id="services" class="plan" aria-labelledby="sbh"><div class="wrap">
-${ch('05', 'branch', 'Plan your build')}
+${ch('02', 'services', 'Plan your build')}
 <div class="plan-grid">
 <div class="plan-left">
 <h2 id="sbh" class="h2">What I can build for you.</h2>
-<p class="plan-sub">Tap the words to make it yours. Your plan draws itself as a branch, based on the closest thing I’ve already built.</p>
+<p class="plan-sub">Tap the words to describe your project. You’ll see the closest thing I’ve already built and every step to get yours live.</p>
 <p class="sentence" id="sb-sentence">I need ${tok('w', SB.what, d.w, 'What')} for ${tok('f', SB.for, d.f, 'For')}, ${tok('t', SB.when, d.t, 'When')}.</p>
 <div class="tray" id="sb-tray" role="group" aria-label="Choose an option" hidden></div>
 <p class="sr" id="sb-live" aria-live="polite"></p>
 <ul class="sb-links"><li id="capabilities"><a href="${rel}services/#capabilities">Capabilities</a></li><li id="offers"><a href="${rel}services/#offers">Packages</a></li><li id="process"><a href="${rel}services/#process">Process</a></li><li id="faq"><a href="${rel}services/#faq">FAQ</a></li></ul>
 </div>
 <div class="graph" id="sb-graph" style="--acc:${s.accent}">
-<p class="g-cmd mono"><span aria-hidden="true">$</span> git checkout -b <b id="sb-branch">${s.branch}</b></p>
+<p class="g-cmd mono"><span aria-hidden="true">Your plan ·</span> <b id="sb-branch">${s.branch}</b></p>
 <ol class="g-list">
 <li class="g-c g-base"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">Based on</p>
 <div class="g-match"><img id="sb-img" src="${s.img}" alt="" width="560" height="1212" loading="lazy" decoding="async"><div><a class="g-name" id="sb-name" href="${rel}work/${s.slug}/">${esc(s.name)} ${icon.arrow}</a> <span class="pill ${s.tone}" id="sb-pill">${esc(s.status)}</span><p class="g-why" id="sb-why">${esc(s.why)}</p></div></div></div></li>
 ${steps.map(([t, desc], i) => `<li class="g-c"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">${pad2(i + 1)}</p><h3>${esc(t)}</h3><p>${esc(desc)}</p>${i === 2 ? `<p class="g-pace" id="sb-pace">${esc(s.pace)} The exact timeline comes in writing before we start.</p>` : ''}</div></li>`).join('')}
 <li class="g-c g-ship"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">What ships</p><ul id="sb-out">${s.outcomes.map(x => `<li>${icon.check}<span>${esc(x)}</span></li>`).join('')}</ul>
 <p class="g-pkg">Package: <a id="sb-pkg" href="${rel}services/#offer-${s.offerId}">${esc(s.offerName)}</a> · ${esc(priceFor(s.offerId))}</p></div></li>
-<li class="g-c g-merge"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">merge → main</p><a class="btn btn-primary" id="sb-cta" href="${rel}${s.cta}">Start this project ${icon.right}</a></div></li>
+<li class="g-c g-merge"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">Live</p><a class="btn btn-primary" id="sb-cta" href="${rel}${s.cta}">Start this project ${icon.right}</a></div></li>
 </ol>
 </div>
 </div>
@@ -403,30 +445,29 @@ ${steps.map(([t, desc], i) => `<li class="g-c"><span class="g-node" aria-hidden=
 }
 function merge(rel) {
   return `<section class="merge" id="start" aria-labelledby="mg"><div class="wrap">
-${ch('06', 'merge', 'Your project')}
+${ch('05', 'contact', 'Your project')}
 <svg class="merge-art" viewBox="0 0 400 520" aria-hidden="true" focusable="false"><path class="ma-main" d="M120 0V520"/><path class="ma-br" d="M120 70C120 150 280 150 280 230V330C280 410 120 410 120 480"/><circle cx="120" cy="70" r="11"/><circle class="o" cx="280" cy="230" r="9"/><circle class="o" cx="280" cy="280" r="9"/><circle class="o" cx="280" cy="330" r="9"/><circle class="m" cx="120" cy="480" r="17"/><text x="300" y="234">scope</text><text x="300" y="284">build</text><text x="300" y="334">demo</text><text x="146" y="486">live</text></svg>
 <h2 id="mg" class="merge-t">Let’s build <span>it.</span></h2>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p>
 <div class="paths">
-<a class="path" href="${rel}contact/#quote"><span class="path-k mono">A</span><span class="path-t">Send a project brief</span><span class="path-d">Four quick steps: what, when, budget, idea. You get a plan, the closest thing I’ve built, and a fixed quote after a scoping call.</span><span class="path-go">${icon.right}</span></a>
+<a class="path" href="${rel}contact/#quote"><span class="path-k mono">A</span><span class="path-t">Send a project brief</span><span class="path-d">Four quick steps: what, when, budget, idea. You get a plan, the closest thing I’ve built, and a fixed quote after a short call.</span><span class="path-go">${icon.right}</span></a>
 <a class="path" href="${rel}contact/#call"><span class="path-k mono">B</span><span class="path-t">Request a scoping call</span><span class="path-d">Pick the days and the time of day that suit you (Eastern Time). It opens as a ready-to-send DM.</span><span class="path-go">${icon.right}</span></a>
 </div>
 <div class="merge-direct">${site.email ? `<a class="btn btn-ghost-inv" href="mailto:${esc(site.email)}?subject=Project%20inquiry">${icon.mail} Email me</a>` : ''}<a class="btn btn-ghost-inv" href="${esc(dmHref())}" target="_blank" rel="noopener">${icon.x} ${esc(xLabel)}</a>${site.elevenAgentId ? `<button type="button" class="btn btn-ghost-inv" id="ask" data-open-agent>${icon.mic} Ask my portfolio</button>` : ''}</div>
 ${site.elevenAgentId ? `<p class="fine inv">Ask my portfolio is a voice guide that knows every project here. ${askFine}</p>` : ''}
 </div></section>`;
 }
-const chapters = [['top', '00', 'start'], ['about', '01', 'init'], ['work', '02', 'proof'], ['think', '03', 'think'], ['shiplog', '04', 'log'], ['services', '05', 'branch'], ['start', '06', 'merge']];
+const chapters = [['top', '00', 'start'], ['work', '01', 'work'], ['services', '02', 'services'], ['about', '03', 'about'], ['shiplog', '04', 'record'], ['start', '05', 'contact']];
 function index() {
   const rel = '';
   return head({ title: site.title, desc: site.description, rel, url: site.baseUrl + '/', og: 'home', active: 'home', extraHead: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.baseUrl + '/', homeLocation: { '@type': 'Place', name: site.location }, sameAs: [site.github, xUrl] })}</script>` }) + `
 <nav class="rail" aria-label="Page chapters"><ol>${chapters.map(([id, n, w]) => `<li><a href="#${id}" data-ch="${id}"><i aria-hidden="true"></i><span class="mono">${n} ${w}</span></a></li>`).join('')}</ol></nav>
 <main id="main" class="home">
 ${hero(rel)}
-${manifesto(rel)}
 ${reel(rel)}
-${thinkSec(rel)}
-${logSec(rel)}
 ${planner(rel)}
+${manifesto(rel)}
+${logSec(rel)}
 ${merge(rel)}
 <script type="application/json" id="yr-data">${yearData()}</script>
 </main>` + foot(rel);
@@ -435,8 +476,8 @@ ${merge(rel)}
 function secWork(rel, h = 'h2') {
   const counts = Object.fromEntries(categories.map(c => [c.id, projects.filter(p => p.cats.includes(c.id)).length]));
   return `<section id="work" class="windex" aria-labelledby="wk"><div class="wrap">
-<div class="page-head">${ch('02', 'proof', 'Selected work')}${H(h, 'wk', 'page-t', 'Seven products. Ready to explore.')}
-<p class="lede">Filter by what you need built. Each case study walks through the product itself: the screens, the core flow, the architecture, the key decisions and the results.</p></div>
+<div class="page-head">${ch('01', 'work', 'Selected work')}${H(h, 'wk', 'page-t', 'Seven products. Ready to explore.')}
+<p class="lede">Filter by what you need built. Each case study shows the screens, the core flow, how it’s built, the key decisions and where it stands.</p></div>
 <div class="work-bar"><div class="filters" role="group" aria-label="Filter projects"><button class="chip" data-filter="all" aria-pressed="true">All <span class="c">${projects.length}</span></button>${categories.map(c => `<button class="chip" data-filter="${c.id}" aria-pressed="false">${esc(c.short)} <span class="c">${counts[c.id]}</span></button>`).join('')}</div>
 <ul class="legend-row" aria-label="What the status labels mean">${legend.map(([t, l, d]) => `<li><span class="pill ${t}">${l}</span><span>${d}</span></li>`).join('')}</ul></div>
 <p id="filter-status" class="sr" aria-live="polite"></p>${h === 'h1' ? '<h2 class="sr">All projects</h2>' : ''}
@@ -452,13 +493,13 @@ function secWork(rel, h = 'h2') {
 }
 function secCaps(rel, h = 'h2') {
   return `<section id="capabilities" class="caps" aria-labelledby="cp"><div class="wrap">
-<div class="page-head">${ch('05', 'branch', 'Capabilities')}${H(h, 'cp', h === 'h1' ? 'page-t' : 'h2', 'What I can build for you.')}
-<p class="lede">Real outcomes, each one backed by a project you can open today.</p></div>
+<div class="page-head">${ch('02', 'services', 'Capabilities')}${H(h, 'cp', h === 'h1' ? 'page-t' : 'h2', 'What I can build for you.')}
+<p class="lede">Real outcomes, each backed by a project you can open today.</p></div>
 ${h === 'h1' ? '<h2 class="sr">Outcomes I build</h2>' : ''}<ol class="caps-list">${capabilities.map((c, i) => `<li class="cap rv"><span class="cap-n mono">${pad2(i + 1)}</span><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p><p class="cap-proof"><span class="mono">proof</span>${c.proof.map(sl => { const pp = projects.find(p => p.slug === sl); return `<a href="${rel}work/${sl}/" style="--acc:${pp.accent}"><i aria-hidden="true"></i>${esc(pp.name)}</a>`; }).join('')}</p></li>`).join('')}</ol>
 </div></section>`;
 }
 function processList() {
-  return `<ol class="g-list g-static">${steps.map(([t, d], i) => `<li class="g-c"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">${pad2(i + 1)}</p><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}<li class="g-c g-merge"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">merge → main</p><p>Your live link, on your domain, with code you own.</p></div></li></ol>`;
+  return `<ol class="g-list g-static">${steps.map(([t, d], i) => `<li class="g-c"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">${pad2(i + 1)}</p><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}<li class="g-c g-merge"><span class="g-node" aria-hidden="true"></span><div class="g-body"><p class="g-k mono">Live</p><p>Your live link, on your domain, with code you own.</p></div></li></ol>`;
 }
 function secProcess() {
   return `<section id="process" class="process" aria-labelledby="pr"><div class="wrap two">
@@ -483,14 +524,14 @@ function secFaq() {
 }
 function secAbout(rel, h = 'h2') {
   return `<section id="about" class="about" aria-labelledby="ab"><div class="wrap">
-<div class="page-head">${ch('01', 'init', 'About')}${H(h, 'ab', 'page-t', esc(about.heading))}</div>
+<div class="page-head">${ch('03', 'about', 'About')}${H(h, 'ab', 'page-t', esc(about.heading))}</div>
 <div class="about-grid">
 <div class="about-mark">${site.photo ? `<img src="${esc(site.photo)}" alt="Andrew Garretson" width="560" height="560" loading="lazy" decoding="async">` : `<div class="monogram" role="img" aria-label="Andrew Garretson monogram"><span>AG</span><i aria-hidden="true"></i></div>`}</div>
 <div>${about.body.map((b, i) => `<p class="${i ? 'about-p' : 'about-lead'}">${esc(b)}</p>`).join('')}
-<dl class="about-facts"><div><dt class="mono">Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt class="mono">Works</dt><dd>Remotely, hands-on, with weekly demos (live or recorded)</dd></div><div><dt class="mono">Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
+<dl class="about-facts"><div><dt class="mono">Based</dt><dd>Michigan, USA · Eastern Time</dd></div><div><dt class="mono">Works</dt><dd>Remotely, hands-on, with a demo every week</dd></div><div><dt class="mono">Builds</dt><dd>Apps · AI &amp; voice · Games · Web3</dd></div></dl>
 <div class="socials">${projects.filter(p => p.x).map(p => `<a class="btn btn-sm btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>`).join('')}<a class="btn btn-sm btn-ghost" href="${site.github}" target="_blank" rel="noopener">${icon.gh} GitHub</a></div>
 </div></div>
-<div class="stack-strip"><p class="kicker mono">Built with</p><ul class="stack-list">${TECH.map(t => `<li>${t}</li>`).join('')}</ul></div>
+<div class="stack-strip"><p class="kicker mono">Built with</p><div class="marq"><ul class="stack-list">${TECH.map(t => `<li>${t}</li>`).join('')}</ul><ul class="stack-list marq-dup" aria-hidden="true">${TECH.map(t => `<li>${t}</li>`).join('')}</ul></div></div>
 <div class="about-how"><h2 class="kicker mono" style="font-weight:400;letter-spacing:.02em;line-height:1.55">How I work</h2>${processList()}</div>
 </div></section>`;
 }
@@ -506,7 +547,7 @@ function secAsk() {
 function secShiplog(rel, h = 'h2') {
   const tl = milestones.map(([d, n, t]) => `<li class="${d > nyDate(BUILD.toISOString()) ? 'future' : ''}"><span class="tl-node" aria-hidden="true"></span><time class="mono" datetime="${d}">${fmt(d)}</time><strong>${esc(n)}</strong> <span>${esc(t)}</span></li>`).join('');
   return `<section id="shiplog" class="shiplog" aria-labelledby="sl"><div class="wrap">
-<div class="page-head">${ch('04', 'log', 'Ship log · 2026')}${H(h, 'sl', 'page-t', 'Consistency you can check.')}
+<div class="page-head">${ch('04', 'record', 'Ship log · 2026')}${H(h, 'sl', 'page-t', 'Consistency you can check.')}
 <p class="lede">Every square is a day with commits in 2026, straight from my GitHub, in Eastern Time (Jan 1 to ${fmt(year.to, { month: 'short', day: 'numeric' })}). Automated bot commits are left out, and private repos show as counts and dates only.</p></div>
 <div class="log-grid2">${ringFig(rel, true)}<div>${statRow()}<p class="heat-note mono">${total.toLocaleString()} commits in total · ${portfolioTotal.toLocaleString()} in these projects · ${otherN.toLocaleString()} other work</p></div></div>
 <div class="log">
@@ -584,7 +625,7 @@ const subCta = (rel) => `<section class="sub-cta"><div class="wrap"><p class="su
 const subPages = () => {
   const rel = '../';
   return [
-    { slug: 'work', title: 'Work · Andrew Garretson', desc: 'Seven products with live links: installable web apps, AI and voice assistants, games and blockchain products. Filter by what you need built and open any case study.', og: 'work', crumb: 'Work', active: 'work', body: secWork(rel, 'h1') },
+    { slug: 'work', title: 'Work · Andrew Garretson', desc: 'Seven products with live links: phone apps, AI and voice assistants, games and blockchain products. Filter by what you need built and open any case study.', og: 'work', crumb: 'Work', active: 'work', body: secWork(rel, 'h1') },
     { slug: 'services', title: 'Services, packages and process · Andrew Garretson', desc: 'What I can build for you, the packages, how pricing works (fixed quote after a scoping call, milestone billing, weekly demos), the four-step process and straight answers.', og: 'services', crumb: 'Services', active: 'services', body: secCaps(rel, 'h1') + secOffers(rel) + secProcess() + secFaq() + subCta(rel) },
     { slug: 'ship-log', title: 'Ship log 2026 · Andrew Garretson', desc: `Every day with commits in 2026, straight from GitHub: ${activeDays} build days, a ${year.longestStreak}-day streak, monthly totals and the full day-by-day log.`, og: 'ship-log', crumb: 'Ship log', active: 'ship-log', body: secShiplog(rel, 'h1') },
     { slug: 'about', title: 'About · Andrew Garretson', desc: 'Michigan-based product builder. One owner from the first sketch to the live link: design, code, contracts and launch.', og: 'about', crumb: 'About', active: 'about', body: secAbout(rel, 'h1') + thinkSec(rel, '02', true) + secAsk() + subCta(rel) },
@@ -699,7 +740,7 @@ ${verifySec(p, nx())}
 ${deepSec(p, nx(), engine)}
 <section class="cs-sec"><div class="wrap two"><div>${ch(nx(), 'status', 'Results')}<h2 class="h2">Where it stands</h2><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div><div class="outcome"><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k mono">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div></section>
 ${video}
-<section class="merge cs-cta"><div class="wrap"><p class="kicker mono inv">Your turn</p><h2 class="merge-t">Let’s build <span>yours.</span></h2><p class="lede inv">Love what ${esc(p.name)} does? I can design, build and launch something like it for you, with a fixed quote, milestone billing and weekly demos (live or recorded) all the way. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' }).replace(/btn-ghost/g, 'btn-ghost-inv').replace('btn-primary', 'btn-paper')}</div></div></section>
+<section class="merge cs-cta"><div class="wrap"><p class="kicker mono inv">Your turn</p><h2 class="merge-t">Let’s build <span>yours.</span></h2><p class="lede inv">Like what ${esc(p.name)} does? I can design, build and launch something like it for you, billed by milestone with a demo every week. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' }).replace(/btn-ghost/g, 'btn-ghost-inv').replace('btn-primary', 'btn-paper')}</div></div></section>
 <nav class="nextprev wrap" aria-label="More projects"><a href="${rel}work/${prev.slug}/" style="--acc:${prev.accent}"><small class="mono">← Previous</small><b>${esc(prev.name)}</b></a><a href="${rel}work/${next.slug}/" style="--acc:${next.accent}"><small class="mono">Next →</small><b>${esc(next.name)}</b></a></nav>
 </main>` + foot(rel);
 }
@@ -815,14 +856,14 @@ function reel(rel) {
 <dl class="rs-facts">${p.facts.slice(0, 2).map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 <a class="rs-go" href="${rel}work/${p.slug}/" data-vt="${p.slug}">Go deeper on ${esc(p.name)} ${icon.right}</a></div></article>`);
   return `<section class="reel" id="work" aria-labelledby="wk">
-<div class="wrap reel-head">${ch('02', 'proof', 'Selected work')}<h2 id="wk" class="reel-h">Seven products, each with a live link.</h2><p class="reel-sub">Swipe, or use the arrows. Case studies go deeper: screen recordings, the hardest problem with its code, and on-chain numbers you can check.</p></div>
+<div class="wrap reel-head">${ch('01', 'work', 'Selected work')}<h2 id="wk" class="reel-h">Seven products, each with a live link.</h2><p class="reel-sub">Swipe or use the arrows. Each case study goes deeper: a screen recording, the hardest problem and its code, and live numbers you can check.</p></div>
 ${deck({ label: 'Seven products', names: projects.map(p => p.name), slides, kind: 'reel', accents: projects.map(p => p.brand) })}
 <div class="wrap reel-all"><a class="link-arrow" href="${rel}work/">Compare all ${n} side by side ${icon.right}</a></div>
 </section>`;
 }
 function thinkSec(rel, n = '03', big = false) {
   return `<section class="think${big ? ' think-big' : ''}" id="think" aria-labelledby="th-h"><div class="wrap">
-${ch(n, 'think', 'How I think')}<h2 id="th-h" class="think-h">Four rules behind every build.</h2>
+${ch(n, 'principles', 'How I think')}<h2 id="th-h" class="think-h">Four rules behind every build.</h2>
 <ol class="rules">${principles.map((r, i) => `<li class="rule"><span class="rule-dot" aria-hidden="true"></span><p class="rule-k mono">${pad2(i + 1)} · ${esc(r.k)}</p><h3 class="rule-t">${esc(r.t)}</h3><p class="rule-d">${esc(r.d)}</p><ul class="rule-ev">${r.ev.map(([nm, slug, txt]) => `<li><a href="${rel}work/${slug}/#deep">${esc(nm)}</a> ${esc(txt)}.</li>`).join('')}</ul></li>`).join('')}</ol>
 </div></section>`;
 }
@@ -831,8 +872,8 @@ ${ch(n, 'think', 'How I think')}<h2 id="th-h" class="think-h">Four rules behind 
 fs.rmSync(path.join(ROOT, 'work', 'apex-fun'), { recursive: true, force: true });
 fs.mkdirSync(path.join(ROOT, 'assets', 'fonts'), { recursive: true });
 const minCss = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}').trim();
-fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8')));
-fs.copyFileSync('src/static/app.js', path.join(ROOT, 'assets', 'app.js'));
+fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8') + '\n' + fs.readFileSync('src/static/hero.css', 'utf8') + '\n' + fs.readFileSync('src/static/motion.css', 'utf8')));
+fs.writeFileSync(path.join(ROOT, 'assets', 'app.js'), ['app.js', 'hero.js', 'motion.js'].map(f => fs.readFileSync(`src/static/${f}`, 'utf8')).join('\n;\n'));
 for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'fonts'))) fs.rmSync(path.join(ROOT, 'assets', 'fonts', f));
 for (const f of ['bricolage-sub.woff2', 'jbmono-sub.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
