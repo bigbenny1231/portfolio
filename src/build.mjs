@@ -71,7 +71,7 @@ const monthBars = monthNames.map((name, i) => {
   const n = year.monthly[key] || 0;
   const h = monthMax ? (n / monthMax) : 0;
   return `<button type="button" class="month" data-month="${key}" aria-pressed="false" title="${name} 2026: ${n.toLocaleString()} commits">
-    <span class="mh">${n.toLocaleString()}</span>
+    <span class="mh" aria-hidden="true"><span class="mh-f">${n.toLocaleString()}</span><span class="mh-s">${n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n}</span></span>
     <span class="col" aria-hidden="true"><span class="fill" style="--w:${h.toFixed(3)}"></span></span>
     <span class="ml">${name}<span class="sr"> 2026, ${n.toLocaleString()} commits</span></span>
   </button>`;
@@ -447,7 +447,7 @@ function merge(rel) {
   return `<section class="merge" id="start" aria-labelledby="mg"><div class="wrap">
 ${ch('05', 'contact', 'Your project')}
 <svg class="merge-art" viewBox="0 0 400 520" aria-hidden="true" focusable="false"><path class="ma-main" d="M120 0V520"/><path class="ma-br" d="M120 70C120 150 280 150 280 230V330C280 410 120 410 120 480"/><circle cx="120" cy="70" r="11"/><circle class="o" cx="280" cy="230" r="9"/><circle class="o" cx="280" cy="280" r="9"/><circle class="o" cx="280" cy="330" r="9"/><circle class="m" cx="120" cy="480" r="17"/><text x="300" y="234">scope</text><text x="300" y="284">build</text><text x="300" y="334">demo</text><text x="146" y="486">live</text></svg>
-<h2 id="mg" class="merge-t">Let’s build <span>it.</span></h2>
+<h2 id="mg" class="merge-t">Let’s build <span class="mt-a">it.</span></h2>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p>
 <div class="paths">
 <a class="path" href="${rel}contact/#quote"><span class="path-k mono">A</span><span class="path-t">Send a project brief</span><span class="path-d">Four quick steps: what, when, budget, idea. You get a plan, the closest thing I’ve built, and a fixed quote after a short call.</span><span class="path-go">${icon.right}</span></a>
@@ -603,7 +603,7 @@ function callForm() {
 }
 function secContact(rel, h = 'h2') {
   return `<section id="contact" class="contact" aria-labelledby="ct"><div class="wrap">
-<div class="contact-head">${ch('06', 'merge', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span>it.</span>')}
+<div class="contact-head">${ch('05', 'contact', 'Start a project')}${H(h, 'ct', 'page-t merge-t', 'Let’s build <span class="mt-a">it.</span>')}
 <p class="lede">Tell me what you want to build, when you need it and a rough budget. I’ll come back with a plan and the closest thing I’ve already built.</p>
 <p class="avail"><span class="live-dot" aria-hidden="true"></span>${esc(site.availability)}</p></div>
 <div class="contact-grid">
@@ -740,7 +740,7 @@ ${verifySec(p, nx())}
 ${deepSec(p, nx(), engine)}
 <section class="cs-sec"><div class="wrap two"><div>${ch(nx(), 'status', 'Results')}<h2 class="h2">Where it stands</h2><span class="pill ${p.status.tone}">${esc(p.status.label)}</span></div><div class="outcome"><ul>${p.outcome.map(o => `<li>${icon.check}<span>${esc(o)}</span></li>`).join('')}</ul><div class="next"><span class="next-k mono">What’s next ${icon.right}</span><p>${esc(p.next)}</p></div></div></div></section>
 ${video}
-<section class="merge cs-cta"><div class="wrap"><p class="kicker mono inv">Your turn</p><h2 class="merge-t">Let’s build <span>yours.</span></h2><p class="lede inv">Like what ${esc(p.name)} does? I can design, build and launch something like it for you, billed by milestone with a demo every week. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' }).replace(/btn-ghost/g, 'btn-ghost-inv').replace('btn-primary', 'btn-paper')}</div></div></section>
+<section class="merge cs-cta"><div class="wrap"><p class="kicker mono inv">Your turn</p><h2 class="merge-t">Let’s build <span class="mt-a">yours.</span></h2><p class="lede inv">Like what ${esc(p.name)} does? I can design, build and launch something like it for you, billed by milestone with a demo every week. ${esc(priceFor('default'))}.</p><div class="cta-row">${contactButtons(rel, { primaryToForm: true, label: 'Start a project' }).replace(/btn-ghost/g, 'btn-ghost-inv').replace('btn-primary', 'btn-paper')}</div></div></section>
 <nav class="nextprev wrap" aria-label="More projects"><a href="${rel}work/${prev.slug}/" style="--acc:${prev.accent}"><small class="mono">← Previous</small><b>${esc(prev.name)}</b></a><a href="${rel}work/${next.slug}/" style="--acc:${next.accent}"><small class="mono">Next →</small><b>${esc(next.name)}</b></a></nav>
 </main>` + foot(rel);
 }

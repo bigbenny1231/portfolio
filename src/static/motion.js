@@ -3,7 +3,7 @@
 // at start are never hidden; reduced motion and automated browsers get the static, final page.
 (() => {
   const de = document.documentElement, $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver || !('IntersectionObserver' in window)) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.webdriver && !/[?&]motion=1/.test(location.search)) || !('IntersectionObserver' in window)) {
     $$('.rv').forEach(e => e.classList.add('in'));
     return;
   }
