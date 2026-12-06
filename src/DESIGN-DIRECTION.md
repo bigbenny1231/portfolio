@@ -58,3 +58,24 @@ is the ship-log artwork.
 5. **Reduced motion is a designed state, not a fallback.** Pinned sequences become stacked, fully readable chapters.
    Kinetic type stays at rest, and every step and screen remains visible.
 6. **Performance budget.** Fonts 99 KB, no third-party JS on load, images lazy except the hero, Lighthouse mobile 90+.
+
+
+## v13 — one dark system (Dec 6, 2026)
+
+Paper is retired. One near-black field with depth layers, one signature accent and one restrained secondary.
+
+| Token | Value | Use |
+|---|---|---|
+| --bg0 | #06070b | deepest: footer, code, merge CTA base |
+| --bg | #0a0b10 | page base, hero |
+| --bg1 | #0e1017 | raised bands (reel, plan, try, walk, verify) with a faint top light |
+| --bg2 | #141722 | cards, panels, inputs |
+| --bg3 | #1b1f2d | hover / pressed |
+| --line / --line2 / --line3 | rgba(160,172,255,.10/.17/.30) | hairlines, borders, rails |
+| --t1 / --t2 / --t3 | #eef0f7 / #bcc2d2 / #8f96a9 | text tiers (AA on every surface; worst 5.5:1) |
+| --blue | #3a4bff (hover #5262ff) | Merge Blue: fills, primary buttons, glow (white text 5.8:1) |
+| --blue-hi | #9aa5ff | Merge Blue as text/links on dark (7.2:1+) |
+| --mint | #5fe3a8 | Signal Mint, the one secondary: live, verified, HEAD |
+| --warn / --bad | #f5b454 / #ff8080 | status only |
+
+Rules: product brand colours live only inside each product showcase (home reel, case-study stage + walkthrough). Everywhere else products use one data ramp from Merge Blue to violet (#7cc7ff → #d684e6), always next to the product's name. Sections use --sec (major) and --sec2 (case-study) spacing and one hairline.

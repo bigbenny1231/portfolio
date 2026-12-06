@@ -76,8 +76,12 @@ const monthBars = monthNames.map((name, i) => {
     <span class="ml">${name}<span class="sr"> 2026, ${n.toLocaleString()} commits</span></span>
   </button>`;
 }).join('');
+// v13 colour discipline: each product's brand colour (p.brand) appears only inside its product showcase (home reel, case-study stage + walkthrough).
+// Everywhere else products use one harmonized data ramp derived from Merge Blue (cyan-blue -> violet), ordered by first 2026 commit.
+const RAMP = { sntry: '#7cc7ff', 'driven-grow': '#7fb2ff', 'oath-table': '#8b9dff', lastword: '#9d8fff', civicard: '#b088ff', onair: '#c583f5', heirloom: '#d684e6' };
+for (const p of projects) { p.brand = p.brand || p.accent; p.accent = RAMP[p.slug] || '#9aa5ff'; }
 const slugMeta = Object.fromEntries(projects.map(p => [p.slug, { name: p.name, accent: p.accent, href: `work/${p.slug}/` }]));
-slugMeta.other = { name: 'Other work', accent: '#6b7280', href: null };
+slugMeta.other = { name: 'Other work', accent: '#5d6478', href: null };
 const barItems = [...projects.map(p => p.slug), 'other']
   .map(slug => ({ slug, n: perSlug[slug] || 0, last: lastIso[slug], ...slugMeta[slug] }))
   .sort((a, b) => b.n - a.n);
@@ -204,7 +208,7 @@ function ringSvg() {
     if (!rec) { key = 'fut'; len = 1.5; } else if (!rec.t) { key = 'zero'; len = 3; } else { key = SLUGS[rec.top]; len = 7 + Math.sqrt(rec.t / maxT) * L; }
     paths[key] = (paths[key] || '') + `M${(r0 * c).toFixed(1)} ${(r0 * s).toFixed(1)}L${((r0 + len) * c).toFixed(1)} ${((r0 + len) * s).toFixed(1)}`;
   }
-  const col = k => k === 'fut' ? 'rgba(18,16,20,.16)' : k === 'zero' ? 'rgba(18,16,20,.28)' : mixInk(slugMeta[k].accent, 0.16);
+  const col = k => k === 'fut' ? 'rgba(190,200,255,.10)' : k === 'zero' ? 'rgba(190,200,255,.2)' : slugMeta[k].accent;
   const order = ['fut', 'zero', ...SLUGS.filter(s => paths[s]).sort((a, b) => (perSlug[a] || 0) - (perSlug[b] || 0))];
   const labels = monthNames.map((m, i) => { const ang = ((new Date(Date.UTC(2026, i, 15)) - new Date(Date.UTC(2026, 0, 1))) / 864e5 / N) * 2 * Math.PI - Math.PI / 2; return `<text x="${(194 * Math.cos(ang)).toFixed(1)}" y="${(194 * Math.sin(ang) + 3).toFixed(1)}">${m}</text>`; }).join('');
   return `<svg class="ring-svg" viewBox="-208 -208 416 416" aria-hidden="true" focusable="false"><g class="ring-spokes"><circle r="205" fill="none" stroke="none"/>${order.filter(k => paths[k]).map(k => `<path d="${paths[k]}" stroke="${col(k)}"/>`).join('')}</g><circle class="ring-guide" r="${r0 - 6}"/><g class="ring-months">${labels}</g><path id="ring-hl" class="ring-hl" d=""/></svg>`;
@@ -213,7 +217,7 @@ function ringFig(rel, big = false) {
   return `<div class="ring-wrap${big ? ' big' : ''}">
 <div class="ring" id="ring" tabindex="0" role="slider" aria-label="The year in commits: pick a day" aria-valuemin="1" aria-valuemax="${allDays.length}" aria-valuenow="${allDays.length}" aria-valuetext="${total.toLocaleString()} commits in 2026">${ringSvg()}
 <div class="ring-c" aria-live="polite"><b id="ring-n">${total.toLocaleString()}</b><span id="ring-l">commits in 2026</span><small id="ring-d" class="mono">tap any day</small></div></div>
-<ul class="ring-legend" aria-label="Commits by project">${barItems.map(({ slug, n, name, accent, href }) => `<li style="--c:${mixInk(accent, .16)}">${href ? `<a href="${rel}${href}">` : '<span>'}<i aria-hidden="true"></i>${esc(name)} <span class="mono">${n.toLocaleString()}</span>${href ? '</a>' : '</span>'}</li>`).join('')}</ul>
+<ul class="ring-legend" aria-label="Commits by project">${barItems.map(({ slug, n, name, accent, href }) => `<li style="--c:${accent}">${href ? `<a href="${rel}${href}">` : '<span>'}<i aria-hidden="true"></i>${esc(name)} <span class="mono">${n.toLocaleString()}</span>${href ? '</a>' : '</span>'}</li>`).join('')}</ul>
 </div>`;
 }
 const statRow = () => `<dl class="stats">
@@ -231,11 +235,11 @@ const navHtml = (rel, active) => {
 <a class="btn btn-sm btn-primary nav-cta" href="${rel}contact/"${active === 'contact' ? ' aria-current="page"' : ''}>Start a project</a>
 <details class="menu"><summary aria-label="Menu"><span class="burger" aria-hidden="true"><i></i><i></i></span></summary><nav class="menu-sheet" aria-label="Menu"><a href="${rel || './'}"${active === 'home' ? ' aria-current="page"' : ''}>Home</a>${links}<a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a></nav></details>`;
 };
-function head({ title, desc, rel, url, og, accent = '#2b3bff', extraHead = '', active = '', theme = 'paper' }) {
+function head({ title, desc, rel, url, og, accent = '#3a4bff', extraHead = '', active = '', theme = 'paper' }) {
   return `<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><script>document.documentElement.className="js"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}"><meta name="theme-color" content="#eeeae2">
+<link rel="canonical" href="${url}"><meta name="theme-color" content="#0a0b10"><meta name="color-scheme" content="dark">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${site.baseUrl}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${site.baseUrl}/og/${og}.png">
@@ -283,13 +287,14 @@ function hero(rel) {
   const m = (t, k, cls = '') => `<span class="hm${cls}" style="--k:${k}"><span>${t}</span></span>`;
   const phones = ['oath-table', 'onair', 'sntry', 'lastword'];
   return `<section class="hx" id="top" aria-labelledby="h">
-<div class="hx-bloom" aria-hidden="true"></div>
+<div class="hx-sky" aria-hidden="true"></div><div class="hx-bloom" aria-hidden="true"></div>
+<svg class="hx-tail" aria-hidden="true" width="0" height="0"><defs><linearGradient id="hxTailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3a8" stop-opacity=".75"/><stop offset=".45" stop-color="#9aa5ff" stop-opacity=".38"/><stop offset="1" stop-color="#9aa5ff" stop-opacity=".42"/></linearGradient></defs><path d="M0 0"/></svg><i class="hx-spark" aria-hidden="true"></i>
 <div class="wrap hx-in">
 <p class="hx-meta"><span class="live-dot" aria-hidden="true"></span><span>${esc(site.availability)}</span><span class="mono">Michigan, USA · ET</span></p>
 <h1 id="h" class="hx-title"><span class="ln">${m('I design', 0)} ${m('and build', 1)}</span> <span class="ln">${m('complete apps,', 2)} ${m('AI agents', 3)}</span> <span class="ln">${m('and games.', 4)} ${m('<span class="fast">Fast.</span>', 5, ' hm-fast')}</span></h1>
 <div class="hx-band" aria-hidden="true">
 <canvas class="hx-c"></canvas>
-<div class="hx-phones">${phones.map((s, i) => `<div class="hx-ph" style="--i:${i}"><div class="dev"><div class="dev-screen"><img src="${rel}assets/img/${small320[s]}" alt="" width="320" height="692" loading="lazy" decoding="async" fetchpriority="low"></div><span class="dev-island"></span></div></div>`).join('')}</div>
+<div class="hx-phones">${phones.map((s, i) => `<div class="hx-ph" style="--i:${i}" data-n="${esc(projects.find(p => p.slug === s).name)}"><div class="dev"><i class="glare"></i><div class="dev-screen"><img src="${rel}assets/img/${small320[s]}" alt="" width="320" height="692" loading="lazy" decoding="async" fetchpriority="low"></div><span class="dev-island"></span></div></div>`).join('')}</div><div class="hx-floor"></div><div class="hx-tip"></div>
 </div>
 <p class="hx-read mono" id="hx-read"><b data-hx-date>2026</b> · <b data-hx-n>${total.toLocaleString('en-US')}</b> commits · ${activeDays} build days<span class="hx-hint" data-hx-hint><span class="dot"> · </span>drag the graph ↔</span></p>
 <div class="hx-foot"><p class="hx-lede">Installable web apps that work like native on any phone, AI and voice assistants, games and blockchain products, designed, built and launched end to end. One owner from the first sketch to the live link.</p>
@@ -486,7 +491,7 @@ function secAbout(rel, h = 'h2') {
 <div class="socials">${projects.filter(p => p.x).map(p => `<a class="btn btn-sm btn-ghost" href="https://x.com/${p.x}" target="_blank" rel="noopener">${icon.x} @${p.x}</a>`).join('')}<a class="btn btn-sm btn-ghost" href="${site.github}" target="_blank" rel="noopener">${icon.gh} GitHub</a></div>
 </div></div>
 <div class="stack-strip"><p class="kicker mono">Built with</p><ul class="stack-list">${TECH.map(t => `<li>${t}</li>`).join('')}</ul></div>
-<div class="about-how"><p class="kicker mono">How I work</p>${processList()}</div>
+<div class="about-how"><h2 class="kicker mono" style="font-weight:400;letter-spacing:.02em;line-height:1.55">How I work</h2>${processList()}</div>
 </div></section>`;
 }
 function secAsk() {
@@ -643,7 +648,7 @@ function caseStudy(p, i) {
   const walkSlides = g.map((x, k) => `<figure class="ws ws-${x.kind}"><div class="ws-box">${frame(x)}</div><figcaption class="ws-call"><span class="ws-n mono">${pad2(k + 1)}</span><span class="ws-t">${esc(x.cap)}</span></figcaption></figure>`);
   const runHtml = recSec(p, rel, REC[p.slug] ? nx() : '');
   const walkN = nx();
-  const walk = `<section class="walk" id="walk" aria-labelledby="wt"><div class="wrap walk-head">${ch(walkN, 'walk', 'Screen by screen')}<h2 id="wt" class="h2">Walk through ${esc(p.name)}.</h2></div>
+  const walk = `<section class="walk" id="walk" aria-labelledby="wt" style="--acc:${p.brand};--acc-t:${mixWhite(p.brand, 0.3)}"><div class="wrap walk-head">${ch(walkN, 'walk', 'Screen by screen')}<h2 id="wt" class="h2">Walk through ${esc(p.name)}.</h2></div>
 ${deck({ label: `${p.name} screens`, names: g.map(x => x.cap), slides: walkSlides, kind: 'walk' })}
 <div class="wrap"><p class="fine walk-fine">Captured from the live product on Dec 4–5, 2026. Launch graphics come from the project’s X account.</p></div></section>`;
   const video = fs.existsSync(`site/assets/video/${p.video}.mp4`) && p.video ? `<section class="cs-sec"><div class="wrap"><p class="kicker mono">In motion</p><h2 class="h2">The launch clip.</h2><div class="vid"><video muted loop playsinline preload="none" data-autoplay data-src="${rel}assets/video/${p.video}.mp4" poster="${rel}assets/video/${p.video}.jpg" width="960" height="540" aria-label="${esc(p.name)} launch clip"></video></div><p class="fine">10-second launch clip made for ${p.x ? '@' + p.x : 'the project'} on X.</p></div></section>` : '';
@@ -659,9 +664,9 @@ ${deck({ label: `${p.name} screens`, names: g.map(x => x.cap), slides: walkSlide
 <div class="tags">${sntryEngine.stack.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
 <div class="engine-gallery">${eg}</div><p class="fine">Figures counted from the engine’s repo on Dec 5, 2026. The engine (apex.fun) ships as Sntry.Fun.</p></div>`;
   }
-  return head({ active: 'work', title: `${p.name} — case study · Andrew Garretson`, desc: `${p.card} A case study by Andrew Garretson.`, rel, url: `${site.baseUrl}/work/${p.slug}/`, og: p.slug, accent: p.accent }) + `
-<main id="main" class="cs" style="--acc:${p.accent};--acc-t:${mixWhite(p.accent, 0.3)}">
-<section class="stage" aria-labelledby="cs-h"><div class="stage-glow" aria-hidden="true"></div><div class="wrap">
+  return head({ active: 'work', title: `${p.name} — case study · Andrew Garretson`, desc: `${p.card} A case study by Andrew Garretson.`, rel, url: `${site.baseUrl}/work/${p.slug}/`, og: p.slug }) + `
+<main id="main" class="cs">
+<section class="stage" aria-labelledby="cs-h" style="--acc:${p.brand};--acc-t:${mixWhite(p.brand, 0.3)}"><div class="stage-glow" aria-hidden="true"></div><div class="wrap">
 <p class="crumbs mono"><a href="${rel}work/">← All work</a> <span aria-hidden="true">/</span> ${pad2(i + 1)} of ${pad2(projects.length)} · ${esc(catShort(p))}</p>
 <div class="stage-grid"><div class="stage-copy">
 ${recogPills(p, true)}
@@ -811,7 +816,7 @@ function reel(rel) {
 <a class="rs-go" href="${rel}work/${p.slug}/" data-vt="${p.slug}">Go deeper on ${esc(p.name)} ${icon.right}</a></div></article>`);
   return `<section class="reel" id="work" aria-labelledby="wk">
 <div class="wrap reel-head">${ch('02', 'proof', 'Selected work')}<h2 id="wk" class="reel-h">Seven products, each with a live link.</h2><p class="reel-sub">Swipe, or use the arrows. Case studies go deeper: screen recordings, the hardest problem with its code, and on-chain numbers you can check.</p></div>
-${deck({ label: 'Seven products', names: projects.map(p => p.name), slides, kind: 'reel', accents: projects.map(p => p.accent) })}
+${deck({ label: 'Seven products', names: projects.map(p => p.name), slides, kind: 'reel', accents: projects.map(p => p.brand) })}
 <div class="wrap reel-all"><a class="link-arrow" href="${rel}work/">Compare all ${n} side by side ${icon.right}</a></div>
 </section>`;
 }
@@ -834,12 +839,12 @@ for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs
 fs.mkdirSync(path.join(ROOT, 'assets', 'walk'), { recursive: true });
 for (const f of fs.readdirSync('src/static/walk')) fs.copyFileSync(`src/static/walk/${f}`, path.join(ROOT, 'assets', 'walk', f));
 for (const f of fs.readdirSync('src/static/img320').filter(f => f.endsWith('.webp'))) fs.copyFileSync(`src/static/img320/${f}`, path.join(ROOT, 'assets', 'img', f));
-fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#121014"/><circle cx="14" cy="32" r="5" fill="#2b3bff"/><text x="38" y="41" font-family="monospace" font-weight="700" font-size="22" text-anchor="middle" fill="#eeeae2">AG</text></svg>`);
+fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0b10"/><circle cx="14" cy="32" r="5" fill="#3a4bff"/><text x="38" y="41" font-family="monospace" font-weight="700" font-size="22" text-anchor="middle" fill="#eeeae2">AG</text></svg>`);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index());
 for (const sp of subPages()) { const d = path.join(ROOT, sp.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), subPage(sp)); }
 projects.forEach((p, i) => { const d = path.join(ROOT, 'work', p.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), caseStudy(p, i)); });
 fs.mkdirSync(path.join(ROOT, 'work', 'apex-fun'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'work', 'apex-fun', 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>apex.fun is now part of the Sntry.Fun case study</title><meta name="robots" content="noindex"><link rel="canonical" href="${site.baseUrl}/work/sntry/"><meta http-equiv="refresh" content="0; url=../sntry/#engine"><script>location.replace('../sntry/#engine')</script></head><body style="background:#eeeae2;color:#121014;font-family:system-ui;padding:40px"><p>apex.fun is the engine behind Sntry.Fun. <a style="color:#2b3bff" href="../sntry/#engine">Read it in the Sntry.Fun case study →</a></p></body></html>`);
+fs.writeFileSync(path.join(ROOT, 'work', 'apex-fun', 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>apex.fun is now part of the Sntry.Fun case study</title><meta name="robots" content="noindex"><link rel="canonical" href="${site.baseUrl}/work/sntry/"><meta http-equiv="refresh" content="0; url=../sntry/#engine"><script>location.replace('../sntry/#engine')</script></head><body style="background:#0a0b10;color:#eef0f7;font-family:system-ui;padding:40px"><p>apex.fun is the engine behind Sntry.Fun. <a style="color:#9aa5ff" href="../sntry/#engine">Read it in the Sntry.Fun case study →</a></p></body></html>`);
 fs.writeFileSync(path.join(ROOT, '404.html'), head({ title: 'Not found · Andrew Garretson', desc: site.description, rel: '/portfolio/', url: site.baseUrl + '/', og: 'home' }) + `<main id="main" class="sub"><section class="nf"><div class="wrap">${ch('404', 'detached HEAD', '')}<h1 class="page-t">Wrong turn. Great work ahead.</h1><div class="cta-row"><a class="btn btn-primary" href="/portfolio/">Explore the work ${icon.right}</a></div></div></section></main>` + foot('/portfolio/'));
 fs.writeFileSync(path.join(ROOT, '.nojekyll'), '');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);

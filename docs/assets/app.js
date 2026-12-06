@@ -157,158 +157,210 @@
     return { d, t: v[0], parts };
   };
   const partsText = (parts, max = 3) => parts.slice(0, max).map(([n, c]) => `${n} ${c}`).join(' · ');
-  // ---- landing: the 2026 build history draws itself as a branch graph, then rests interactive ----
+  // ---- landing v13: the 2026 build history draws itself as a lit branch graph, then rests interactive ----
   const hx = $('.hx');
   if (hx) tasks.push(() => document.body.classList.toggle('past-hero', hx.getBoundingClientRect().bottom < 64));
   if (hx && yd) (() => {
-    const band = $('.hx-band', hx), cv = $('.hx-c', hx), phones = $('.hx-phones', hx), read = $('#hx-read');
-    const dateEl = $('[data-hx-date]', hx), nEl = $('[data-hx-n]', hx);
+    const band = $('.hx-band', hx), cv = $('.hx-c', hx), phones = $('.hx-phones', hx), read = $('#hx-read'), sky = $('.hx-sky', hx), tip = $('.hx-tip', hx), tail = $('.hx-tail', hx), spark = $('.hx-spark', hx), floor = $('.hx-floor', hx);
+    const dateEl = $('[data-hx-date]', hx), nEl = $('[data-hx-n]', hx), mani = $('#about');
     const g = cv.getContext('2d'); if (!g) return;
     const N = yd.d.length, S = yd.s, OTHER = S.length - 1;
-    // per-project day lists, first commit day, cumulative totals
     const days = S.map(() => []), first = S.map(() => -1), cum = new Array(N); let run = 0;
     yd.d.forEach((v, i) => { if (v) { run += v[0]; for (let k = 1; k < v.length; k += 2) { days[v[k]].push([i, v[k + 1]]); if (first[v[k]] < 0) first[v[k]] = i; } } cum[i] = run; });
     const lanes = S.map((_, k) => k).filter(k => k !== OTHER && first[k] >= 0).sort((a, b) => first[a] - first[b]);
+    const forkDay = new Set(lanes.map(k => first[k]));
+    const phs = [...phones.children].filter(p => p.classList.contains('hx-ph')), phK = phs.map(p => S.findIndex(s => s.n === p.dataset.n));
     const fmtD = i => fmtDay(addDays(yd.from, i));
-    let W = 0, H = 0, dpr = 1, x0 = 0, xE = 0, yT = 0, gap = 0, laneOff = {}, rIn = 30, labels = {}; const c0 = document.createElement('canvas').getContext('2d');
+    let W = 0, H = 0, dpr = 1, x0 = 0, xE = 0, yT = 0, gap = 0, laneOff = {}, rIn = 30, labels = {}, m = true; const c0 = document.createElement('canvas').getContext('2d');
     // time axis: 35% calendar / 65% cumulative commits (18/82 on phones), so busy months get room (month ticks keep it honest)
     let lin = 0.35; const fc = cum.map(c => c / cum[N - 1]);
     const X = i => { i = Math.max(0, Math.min(N - 1, i)); return x0 + (xE - x0) * (lin * i / (N - 1) + (1 - lin) * fc[i]); };
     const months = []; for (let i = 0; i < N; i++) { const d = addDays(yd.from, i); if (d.endsWith('-01')) months.push([i, new Date(d + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })]); }
     const ss = t => t * t * (3 - 2 * t);
     const laneY = (k, x) => {
-      const xs = X(first[k]), yk = yT + laneOff[k] * gap, r2 = 22 + Math.abs(laneOff[k]) * 7;
+      const xs = X(first[k]), r2 = 22 + Math.abs(laneOff[k]) * 7, room = clamp((xE - xs) / (rIn + r2 + 40), .3, 1), yk = yT + laneOff[k] * gap * room;
       if (x < xs) return null;
       if (x < xs + rIn) return yT + (yk - yT) * ss((x - xs) / rIn);
       if (x > xE - r2) return yT + (yk - yT) * ss(Math.max(0, (xE - x) / r2));
       return yk;
     };
+    let dust = [];
+    const tailGeo = () => {
+      if (!tail) return;
+      const hr = hx.getBoundingClientRect(), br = band.getBoundingClientRect(), wr = $('.hx-in', hx), wl = wr.getBoundingClientRect().left - hr.left + parseFloat(getComputedStyle(wr).paddingLeft);
+      const hw = hr.width, hh = hx.offsetHeight, ax = br.left - hr.left + xE + 8, ay = br.top - hr.top + yT, R = 16;
+      const gx = wl + 6, rx = hw - Math.max(8, (wl - (hr.width - wr.getBoundingClientRect().width) / 2) * 0.45), by = hh - Math.min(16, parseFloat(getComputedStyle(wr).paddingBottom) * .45);
+      const d = `M${ax.toFixed(1)} ${ay.toFixed(1)}L${(rx - R).toFixed(1)} ${ay.toFixed(1)}Q${rx.toFixed(1)} ${ay.toFixed(1)} ${rx.toFixed(1)} ${(ay + R).toFixed(1)}L${rx.toFixed(1)} ${(by - R).toFixed(1)}Q${rx.toFixed(1)} ${by.toFixed(1)} ${(rx - R).toFixed(1)} ${by.toFixed(1)}L${(gx + R).toFixed(1)} ${by.toFixed(1)}Q${gx.toFixed(1)} ${by.toFixed(1)} ${gx.toFixed(1)} ${(by + R).toFixed(1)}L${gx.toFixed(1)} ${hh + 1}`;
+      tail.setAttribute('width', hw); tail.setAttribute('height', hh + 1); tail.setAttribute('viewBox', `0 0 ${hw} ${hh + 1}`);
+      const p = tail.querySelector('path'); p.setAttribute('d', d); tail.style.setProperty('--len', Math.ceil(p.getTotalLength() + 2));
+      if (spark) spark.style.offsetPath = `path('${d}')`;
+      if (mani) { const dot = $('.ch-dot', mani); if (dot) { const mr = mani.getBoundingClientRect(), dr = dot.getBoundingClientRect(); mani.style.setProperty('--spx', `${(dr.left + dr.width / 2 - mr.left).toFixed(1)}px`); mani.style.setProperty('--spine', `${Math.max(0, dr.top - mr.top).toFixed(1)}px`); } }
+    };
     const geo = () => {
-      const r = band.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+      const r = band.getBoundingClientRect(); W = r.width; H = r.height; m = W < 700; dpr = Math.min(2, devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const pr = phones.getBoundingClientRect(); const pl = Math.min(pr.left, ...[...phones.children].map(p => pr.left + p.offsetLeft));
-      lin = W < 700 ? 0.18 : 0.35; x0 = -6; xE = Math.max(W * 0.46, pl - r.left - (W < 700 ? 8 : 30));
+      const pr = phones.getBoundingClientRect(); const pl = Math.min(pr.left, ...phs.map(p => pr.left + p.offsetLeft));
+      lin = m ? 0.18 : 0.35; x0 = -6; xE = Math.max(W * 0.46, pl - r.left - (m ? 8 : 34));
       const above = Math.ceil(lanes.length / 2), below = lanes.length - above;
-      gap = Math.min(W < 700 ? 24 : 30, (H - 26) / (lanes.length + 1));
+      gap = Math.min(m ? 24 : 30, (H - 26) / (lanes.length + 1));
       yT = 12 + gap * (above + 0.5);
       lanes.forEach((k, j) => { laneOff[k] = j % 2 === 0 ? -(j / 2 + 1) : (j + 1) / 2; });
       if (below > above) yT = H / 2;
-      rIn = W < 700 ? 22 : 36;
-      c0.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; const boxes = [];
-      labels = {}; lanes.forEach(k => { const lx = X(first[k]) + rIn + 3, ly = laneY(k, Math.min(lx + 2, xE)) - 6, w = c0.measureText(S[k].n).width, b = [lx - 2, ly - 10, lx + w + 2, ly + 2];
-        if (lx + w > xE + (W < 700 ? 0 : 34) || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b); labels[k] = [lx, ly]; });
+      rIn = m ? 22 : 36;
+      c0.font = `600 ${m ? 9.5 : 11}px JBMono, ui-monospace, monospace`; const boxes = [];
+      labels = {}; lanes.forEach(k => { const lx = X(first[k]) + rIn + 3, ly = laneY(k, Math.min(lx + 2, xE)) - 7, w = c0.measureText(S[k].n).width, b = [lx - 2, ly - 10, lx + w + 2, ly + 2];
+        if (lx + w > xE + (m ? 0 : 34) || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b); labels[k] = [lx, ly]; });
       hx.style.setProperty('--hx', `${r.left - hx.getBoundingClientRect().left + xE}px`); hx.style.setProperty('--hy', `${r.top - hx.getBoundingClientRect().top + yT}px`);
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      dust = Array.from({ length: m ? 22 : 40 }, () => ({ x: rnd() * W, y: rnd() * H, z: .25 + rnd() * .75, r: .5 + rnd() * 1.1, v: 3 + rnd() * 9 }));
+      tailGeo();
     };
+    const hex2 = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
     const lighten = (hex, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
-    const col = S.map(x => lighten(x.c, 0.18)), colHi = S.map(x => lighten(x.c, 0.55));
-    const rad = c => Math.min(W < 700 ? 3.6 : 4.6, 1.05 + Math.sqrt(c) * (W < 700 ? 0.36 : 0.46));
-    // draw the graph up to headX (in px); pop = recent nodes swell as the head passes
+    const col = S.map(x => x.c), colHi = S.map(x => lighten(x.c, 0.45)), colGlow = S.map(x => hex2(x.c, .16));
+    const rad = c => Math.min(m ? 3.6 : 4.6, 1.05 + Math.sqrt(c) * (m ? 0.36 : 0.46));
+    const lanePath = (c, k, xs, end) => { c.beginPath(); for (let x = xs; x <= end; x += 3) { const y = laneY(k, x); x === xs ? c.moveTo(x, y) : c.lineTo(x, y); } c.lineTo(end, laneY(k, end)); };
+    const MONO = () => `600 ${m ? 9.5 : 11}px JBMono, ui-monospace, monospace`;
+    // the graph up to headX (px); pop = nodes swell as the head passes
     const draw = (c, headX, pop) => {
-      c.clearRect(0, 0, W, H);
-      // main
-      c.lineCap = 'round'; c.lineWidth = 2; c.strokeStyle = 'rgba(236,232,224,.34)';
-      c.beginPath(); c.moveTo(x0, yT); c.lineTo(Math.min(headX, xE), yT); c.stroke();
-      if (headX >= xE) { c.setLineDash([3, 5]); c.strokeStyle = 'rgba(236,232,224,.22)'; c.beginPath(); c.moveTo(xE, yT); c.lineTo(W + 4, yT); c.stroke(); c.setLineDash([]); }
-      // other repos: small nodes on main
-      c.fillStyle = 'rgba(236,232,224,.42)';
+      c.clearRect(0, 0, W, H); c.lineCap = 'round'; c.lineJoin = 'round';
+      const end0 = Math.min(headX, xE), lw = m ? 2 : 2.4;
+      // main: a soft glow under a line that brightens toward HEAD
+      c.strokeStyle = 'rgba(58,75,255,.16)'; c.lineWidth = m ? 7 : 9; c.beginPath(); c.moveTo(x0, yT); c.lineTo(end0, yT); c.stroke();
+      const mg = c.createLinearGradient(x0, 0, xE, 0); mg.addColorStop(0, 'rgba(154,165,255,.12)'); mg.addColorStop(1, 'rgba(198,204,255,.75)');
+      c.strokeStyle = mg; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, yT); c.lineTo(end0, yT); c.stroke();
+      c.fillStyle = 'rgba(190,200,255,.42)';
       for (const [i, n] of days[OTHER]) { const x = X(i); if (x > headX) break; c.beginPath(); c.arc(x, yT, Math.min(2.2, .8 + Math.sqrt(n) * .25), 0, 7); c.fill(); }
-      // branches
       for (const k of lanes) {
         const xs = X(first[k]); if (xs > headX) continue;
         const end = Math.min(headX, xE);
-        c.strokeStyle = col[k]; c.globalAlpha = .78; c.lineWidth = W < 700 ? 2 : 2.4; c.beginPath();
-        for (let x = xs; x <= end; x += 3) { const y = laneY(k, x); x === xs ? c.moveTo(x, y) : c.lineTo(x, y); }
-        c.lineTo(end, laneY(k, end)); c.stroke(); c.globalAlpha = 1;
-        // commit nodes
+        c.strokeStyle = colGlow[k]; c.lineWidth = m ? 7 : 9; lanePath(c, k, xs, end); c.stroke();
+        c.strokeStyle = col[k]; c.lineWidth = lw; lanePath(c, k, xs, end); c.stroke();
         for (const [i, n] of days[k]) {
           const x = X(i); if (x > headX) break; const y = laneY(k, x); let r = rad(n);
           const age = headX - x;
-          if (pop && age < 26) { const t = 1 - age / 26; c.fillStyle = colHi[k]; c.globalAlpha = .28 * t; c.beginPath(); c.arc(x, y, r * (2.6 + 2 * t), 0, 7); c.fill(); c.globalAlpha = 1; r *= 1 + t * 0.9; }
+          if (pop && age < 30) { const t = 1 - age / 30; c.fillStyle = colHi[k]; c.globalAlpha = .3 * t; c.beginPath(); c.arc(x, y, r * (2.6 + 2.2 * t), 0, 7); c.fill(); c.globalAlpha = 1; r *= 1 + t; }
           c.fillStyle = col[k]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+          if (r > 2.7) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(x, y, r * .36, 0, 7); c.fill(); }
         }
-        // label at the real fork point (placed once without collisions), fading in as the branch appears
-        const L = labels[k]; const lx = L ? L[0] : 0, ly = L ? L[1] : 0;
-        if (L && headX > lx) { c.globalAlpha = Math.min(1, (headX - lx) / 50); c.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; c.textAlign = 'left'; c.fillStyle = colHi[k]; c.fillText(S[k].n, lx, ly); c.globalAlpha = 1; }
+        const L = labels[k];
+        if (L && headX > L[0]) { c.globalAlpha = Math.min(1, (headX - L[0]) / 50); c.font = MONO(); c.textAlign = 'left'; c.fillStyle = colHi[k]; c.fillText(S[k].n, L[0], L[1]); c.globalAlpha = 1; }
       }
-      // month ticks under main
-      c.font = `500 ${W < 700 ? 8.5 : 10}px JBMono, ui-monospace, monospace`; c.textAlign = 'center'; c.fillStyle = 'rgba(167,161,150,.6)';
-      let lastX = -99; for (const [i, mn] of months) { const x = X(i); if (x > headX || x - lastX < (W < 700 ? 26 : 40)) continue; lastX = x; c.fillRect(x - .5, H - 18, 1, 4); c.fillText(mn, x, H - 4); }
-      // HEAD
-      if (headX >= xE) { c.fillStyle = '#0b0b10'; c.strokeStyle = '#8a94ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(xE, yT, 6.5, 0, 7); c.fill(); c.stroke(); c.font = `600 ${W < 700 ? 9.5 : 11}px JBMono, ui-monospace, monospace`; c.textAlign = 'left'; c.fillStyle = '#c9cdff'; c.fillText('HEAD', xE + 11, yT - 9); }
+      c.font = `500 ${m ? 8.5 : 10}px JBMono, ui-monospace, monospace`; c.textAlign = 'center'; c.fillStyle = 'rgba(143,150,169,.6)';
+      let lastX = -99; for (const [i, mn] of months) { const x = X(i); if (x > headX || x - lastX < (m ? 26 : 40)) continue; lastX = x; c.fillRect(x - .5, H - 18, 1, 4); c.fillText(mn, x, H - 4); }
+      if (headX >= xE) {
+        c.setLineDash([2, 6]); c.strokeStyle = 'rgba(154,165,255,.32)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xE + 9, yT); c.lineTo(W + 4, yT); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#0a0b10'; c.strokeStyle = '#5fe3a8'; c.lineWidth = 2.5; c.beginPath(); c.arc(xE, yT, 6.5, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#5fe3a8'; c.beginPath(); c.arc(xE, yT, 2.2, 0, 7); c.fill();
+        // HEAD label sits above-left of the ring, clear of the phones at every width
+        c.font = MONO(); c.textAlign = 'right'; const lx = xE - 9, ly = yT - 12, tw = c.measureText('HEAD').width;
+        c.fillStyle = 'rgba(10,11,16,.78)'; c.fillRect(lx - tw - 4, ly - 10, tw + 8, 14); c.fillStyle = '#9ff0c9'; c.fillText('HEAD', lx, ly);
+      }
     };
     let stat = null; // cached static layer for the resting state
     const bake = () => { stat = document.createElement('canvas'); stat.width = cv.width; stat.height = cv.height; const c = stat.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(c, W + 10, false); };
-    // state
-    const T = reduce ? 1300 : 1750; let t0 = 0, phase = 'wait', visible = true, raf = 0;
-    const pulses = []; let lastSpawn = 0, mergeAt = 0, scrubX = null, scrubA = 0;
-    let tx = 0, ty = 0, cx = 0, cy = 0; // tilt / pointer targets and current
+    const T = 1650; let t0 = 0, phase = 'wait', visible = true, raf = 0, last = 0;
+    const pulses = [], sparks = []; let lastSpawn = 0, mergeAt = 0, scrubX = null, scrubI = -1, scrubA = 0, flash = 0, touched = false, demo = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0;
     const setRead = (i, live) => { dateEl.textContent = live ? fmtD(i) : '2026'; nEl.textContent = cum[i].toLocaleString('en-US'); };
+    const drawDust = (dt, ox) => { for (const p of dust) { p.y -= p.v * p.z * dt; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } g.globalAlpha = .12 + p.z * .38; g.fillStyle = '#c6ccff'; g.beginPath(); g.arc(p.x - ox * p.z * 14, p.y, p.r * p.z + .2, 0, 7); g.fill(); } g.globalAlpha = 1; };
+    const drawSparks = dt => { for (let j = sparks.length - 1; j >= 0; j--) { const s = sparks[j]; s.l -= dt; if (s.l <= 0) { sparks.splice(j, 1); continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 30 * dt; g.globalAlpha = Math.min(1, s.l / .5); g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); } g.globalAlpha = 1; };
+    const burst = (x, y, c, n) => { for (let j = 0; j < n && sparks.length < 140; j++) { const a = Math.random() * 6.28, v = 30 + Math.random() * 110; sparks.push({ x, y, vx: Math.cos(a) * v - 40, vy: Math.sin(a) * v * .6, l: .35 + Math.random() * .5, r: .7 + Math.random() * 1.2, c }); } };
+    let forked = new Set();
     const frame = now => {
       raf = 0; if (!visible) return;
+      const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
       if (phase === 'intro') {
-        const t = Math.min(1, (now - t0) / T), p = reduce ? t : 1 - Math.pow(1 - t, 2.1);
+        const t = reduce ? 1 : Math.min(1, (now - t0) / T), p = 1 - Math.pow(1 - t, 2.2);
         const headX = x0 + (xE - x0) * p;
         draw(g, headX, !reduce);
-        if (!reduce) { // the moving head
-          const hg = g.createRadialGradient(headX, yT, 0, headX, yT, 46); hg.addColorStop(0, 'rgba(138,148,255,.9)'); hg.addColorStop(.25, 'rgba(43,59,255,.35)'); hg.addColorStop(1, 'rgba(43,59,255,0)');
-          g.fillStyle = hg; g.beginPath(); g.arc(headX, yT, 46, 0, 7); g.fill();
+        if (!reduce) {
+          drawDust(dt, cx);
+          for (const k of lanes) if (!forked.has(k) && X(first[k]) <= headX) { forked.add(k); burst(X(first[k]), yT, colHi[k], m ? 10 : 16); }
+          burst(headX, yT, '#c6ccff', 2); drawSparks(dt);
+          const hg = g.createRadialGradient(headX, yT, 0, headX, yT, m ? 40 : 56); hg.addColorStop(0, 'rgba(230,234,255,.95)'); hg.addColorStop(.18, 'rgba(154,165,255,.55)'); hg.addColorStop(1, 'rgba(58,75,255,0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(headX, yT, m ? 40 : 56, 0, 7); g.fill();
         }
-        const di = Math.min(N - 1, Math.max(0, Math.round(p * (N - 1)))); setRead(di, true);
-        if (t > 0.72 && !phones.classList.contains('in')) phones.classList.add('in');
-        if (t >= 1) { phase = 'rest'; mergeAt = now; bake(); hx.classList.add('merged'); setTimeout(() => { hx.classList.add('rest'); setRead(N - 1, false); }, 900); }
-      }
-      if (phase === 'rest') {
+        setRead(Math.min(N - 1, Math.max(0, Math.round(p * (N - 1)))), true);
+        if (t > 0.66 && !phones.classList.contains('in')) phones.classList.add('in');
+        if (t >= 1) {
+          phase = 'rest'; mergeAt = now; bake(); hx.classList.add('merged'); flash = 1;
+          if (!reduce) burst(xE, yT, '#9ff0c9', m ? 26 : 40);
+          setTimeout(() => { hx.classList.add('rest'); setRead(N - 1, false); }, reduce ? 0 : 900);
+          if (!reduce) setTimeout(() => { if (!touched) { demo = performance.now(); kick(); } }, 2300);
+        }
+      } else if (phase === 'rest') {
         g.clearRect(0, 0, W, H); g.drawImage(stat, 0, 0, W, H);
         const since = now - mergeAt;
-        if (since < 1400) { const q = since / 1400; g.strokeStyle = `rgba(138,148,255,${(1 - q) * .9})`; g.lineWidth = 2; g.beginPath(); g.arc(xE, yT, 7 + q * (W < 700 ? 90 : 160), 0, 7); g.stroke(); }
+        if (since < 1500) { const q = since / 1500; g.strokeStyle = `rgba(159,240,201,${(1 - q) * .9})`; g.lineWidth = 2; g.beginPath(); g.arc(xE, yT, 7 + q * (m ? 110 : 190), 0, 7); g.stroke(); }
         if (!reduce) {
-          // commits keep flowing into HEAD
-          if (now - lastSpawn > 260 && pulses.length < 7) { lastSpawn = now; const k = lanes[(Math.random() * lanes.length) | 0]; pulses.push({ k, x: Math.max(X(first[k]) + rIn, xE - (W < 700 ? 150 : 320) * (0.5 + Math.random() * 0.5)), v: (W < 700 ? 70 : 120) * (0.8 + Math.random() * 0.5) }); }
+          drawDust(dt, cx); drawSparks(dt);
+          if (now - lastSpawn > (m ? 200 : 150) && pulses.length < (m ? 8 : 12)) { lastSpawn = now; const k = lanes[(Math.random() * lanes.length) | 0]; const xs = X(first[k]) + rIn; pulses.push({ k, x: Math.max(xs, xE - (m ? 170 : 360) * (0.45 + Math.random() * 0.55)), v: (m ? 80 : 140) * (0.8 + Math.random() * 0.5) }); }
           for (let j = pulses.length - 1; j >= 0; j--) {
-            const q = pulses[j]; q.x += q.v / 60; if (q.x >= xE) { pulses.splice(j, 1); continue; }
-            const y = laneY(q.k, q.x); g.fillStyle = colHi[q.k]; g.globalAlpha = .25; g.beginPath(); g.arc(q.x, y, 6, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(q.x, y, 2.2, 0, 7); g.fill();
+            const q = pulses[j]; q.x += q.v * dt; if (q.x >= xE) { pulses.splice(j, 1); flash = Math.min(1, flash + .35); continue; }
+            const xs = X(first[q.k]);
+            for (let s = 5; s >= 0; s--) { const xx = q.x - s * 5; if (xx < xs) continue; const y = laneY(q.k, xx); g.globalAlpha = (1 - s / 6) * .9; g.fillStyle = s ? col[q.k] : '#fff'; g.beginPath(); g.arc(xx, y, Math.max(.6, 2.3 - s * .3), 0, 7); g.fill(); }
+            g.globalAlpha = .22; g.fillStyle = colHi[q.k]; g.beginPath(); g.arc(q.x, laneY(q.k, q.x), 7, 0, 7); g.fill(); g.globalAlpha = 1;
           }
-          const br = 9 + Math.sin(now / 520) * 2.5; g.strokeStyle = 'rgba(138,148,255,.5)'; g.lineWidth = 1.5; g.beginPath(); g.arc(xE, yT, br, 0, 7); g.stroke();
+          flash *= .93; const br = 9 + Math.sin(now / 520) * 2.5 + flash * 5; g.strokeStyle = `rgba(95,227,168,${.45 + flash * .5})`; g.lineWidth = 1.5; g.beginPath(); g.arc(xE, yT, br, 0, 7); g.stroke();
+          if (flash > .05) { const hg = g.createRadialGradient(xE, yT, 0, xE, yT, 30); hg.addColorStop(0, `rgba(159,240,201,${flash * .5})`); hg.addColorStop(1, 'rgba(95,227,168,0)'); g.fillStyle = hg; g.beginPath(); g.arc(xE, yT, 30, 0, 7); g.fill(); }
+          // one short demo sweep so the drag is discoverable (cancelled by any touch)
+          if (demo) { const q = (now - demo) / 2600; if (q >= 1 || touched) { demo = 0; if (!touched) unscrub(); } else { const xx = xE - (xE - x0) * .34 * Math.sin(Math.PI * ss(q)); scrubAtX(xx, false); } }
         }
-        // scrub line
-        if (scrubX !== null || scrubA > 0) {
+        if (scrubI >= 0 || scrubA > 0) {
           scrubA = scrubX !== null ? Math.min(1, scrubA + .2) : Math.max(0, scrubA - .06);
-          const sx = scrubX ?? lastScrub; const i = Math.min(N - 1, Math.max(0, Math.round((sx - x0) / (xE - x0) * (N - 1)))); const x = X(i);
-          g.globalAlpha = scrubA; g.strokeStyle = 'rgba(236,232,224,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - 4); g.stroke();
-          const v = yd.d[i]; if (v) for (let k = 1; k < v.length; k += 2) { const kk = v[k], y = kk === OTHER ? yT : laneY(kk, x); if (y == null) continue; g.strokeStyle = colHi[kk]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rad(v[k + 1]) + 4, 0, 7); g.stroke(); }
-          g.globalAlpha = 1;
+          const i = scrubI >= 0 ? scrubI : 0, x = X(i);
+          const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, 'rgba(198,204,255,0)'); lg.addColorStop(.5, 'rgba(198,204,255,.8)'); lg.addColorStop(1, 'rgba(198,204,255,0)');
+          g.globalAlpha = scrubA; g.strokeStyle = lg; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+          const v = yd.d[i]; if (v) for (let k = 1; k < v.length; k += 2) { const kk = v[k], y = kk === OTHER ? yT : laneY(kk, x); if (y == null) continue; g.strokeStyle = colHi[kk]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rad(v[k + 1]) + 4, 0, 7); g.stroke(); g.fillStyle = colHi[kk]; g.beginPath(); g.arc(x, y, rad(v[k + 1]), 0, 7); g.fill(); }
+          g.globalAlpha = 1; if (scrubA === 0 && scrubX === null) scrubI = -1;
         }
       }
-      // tilt / pointer parallax (compositor transforms only)
-      if (!reduce) { cx += (tx - cx) * .08; cy += (ty - cy) * .08; phones.style.transform = `rotateY(${(cx * 9).toFixed(2)}deg) rotateX(${(-cy * 6).toFixed(2)}deg) translate3d(${(cx * 6).toFixed(1)}px,${(cy * 4).toFixed(1)}px,0)`; cv.style.transform = `translate3d(${(-cx * 5).toFixed(1)}px,${(-cy * 3).toFixed(1)}px,0)`; }
-      const busy = phase === 'intro' || !reduce || scrubA > 0 || (now - mergeAt < 1400);
-      if (busy) raf = requestAnimationFrame(frame);
+      if (!reduce) {
+        const dolly = phase === 'intro' ? 1 + .07 * Math.pow(1 - Math.min(1, (now - t0) / T), 2) : 1;
+        phones.style.transform = `rotateY(${(cx * 11).toFixed(2)}deg) rotateX(${(-cy * 7).toFixed(2)}deg) translate3d(${(cx * 8).toFixed(1)}px,${(cy * 5).toFixed(1)}px,0)`;
+        phones.style.setProperty('--cx', cx.toFixed(3));
+        cv.style.transform = `translate3d(${(-cx * 6).toFixed(1)}px,${(-cy * 4).toFixed(1)}px,0) scale(${dolly.toFixed(4)})`;
+        if (sky) sky.style.transform = `translate3d(${(-cx * 14).toFixed(1)}px,${(-cy * 9).toFixed(1)}px,0)`;
+      }
+      const busy = phase === 'intro' || !reduce || scrubA > 0 || (now - mergeAt < 1500);
+      if (busy) raf = requestAnimationFrame(frame); else last = 0;
     };
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
-    let lastScrub = 0;
-    const scrub = e => { const r = band.getBoundingClientRect(); const x = e.clientX - r.left; if (x < x0 || phase !== 'rest') return; const tx = Math.min(xE, x); let lo = 0, hi = N - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (X(md) < tx) lo = md + 1; else hi = md; } const i = lo > 0 && tx - X(lo - 1) < X(lo) - tx ? lo - 1 : lo; scrubX = lastScrub = X(i); const v = yd.d[i];
-      const parts = []; if (v) for (let k = 1; k < v.length && parts.length < 3; k += 2) parts.push(`${S[v[k]].n} ${v[k + 1]}`);
-      read.innerHTML = `<b>${fmtD(i)}</b> · <b>${v ? v[0] : 0}</b> commit${v && v[0] === 1 ? '' : 's'}${parts.length ? ' · ' + parts.join(' · ') : ' · a rest day'}`; kick(); };
-    let scrubT = 0;
-    const unscrub = () => { scrubX = null; clearTimeout(scrubT); scrubT = setTimeout(() => { if (scrubX === null) read.innerHTML = `<b data-hx-date>2026</b> · <b data-hx-n>${cum[N - 1].toLocaleString('en-US')}</b> commits · ${read.dataset.days} build days<span class="hx-hint"><span class="dot"> · </span>drag the graph ↔</span>`; }, 1600); kick(); };
+    const idxAt = x => { const tx = Math.max(x0, Math.min(xE, x)); let lo = 0, hi = N - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (X(md) < tx) lo = md + 1; else hi = md; } return lo > 0 && tx - X(lo - 1) < X(lo) - tx ? lo - 1 : lo; };
+    let shownI = -1, scrubT = 0;
+    const scrubAtX = (x, user) => {
+      const i = idxAt(x); scrubX = X(i); scrubI = i; clearTimeout(scrubT); hx.classList.add('scrubbing');
+      tip.style.transform = `translate3d(${Math.max(m ? 6 : 12, Math.min(W - tip.offsetWidth - (m ? 6 : 12), scrubX - tip.offsetWidth / 2)).toFixed(1)}px,0,0)`;
+      if (i === shownI) return; shownI = i;
+      const v = yd.d[i], parts = []; if (v) for (let k = 1; k < v.length; k += 2) parts.push([v[k], v[k + 1]]);
+      tip.innerHTML = `<b>${fmtD(i)}</b><span class="n">${v ? v[0] : 0} commit${v && v[0] === 1 ? '' : 's'}${forkDay.has(i) ? ' · new branch' : ''}</span>${parts.slice(0, 3).map(([k, n]) => `<div><i style="background:${col[k]}"></i>${S[k].n}<em>${n}</em></div>`).join('') || '<div>a rest day</div>'}`;
+      read.innerHTML = `<b>${fmtD(i)}</b> · <b>${v ? v[0] : 0}</b> commit${v && v[0] === 1 ? '' : 's'}${parts.length ? ' · ' + parts.slice(0, 3).map(([k, n]) => `${S[k].n} ${n}`).join(' · ') : ' · a rest day'}`;
+      phs.forEach((p, j) => p.classList.toggle('hot', !!v && parts.some(([k]) => k === phK[j])));
+      if (user && forkDay.has(i) && navigator.vibrate) try { navigator.vibrate(8); } catch {}
+      kick();
+    };
+    const unscrub = () => { scrubX = null; shownI = -1; hx.classList.remove('scrubbing'); phs.forEach(p => p.classList.remove('hot')); clearTimeout(scrubT); scrubT = setTimeout(() => { if (scrubX === null) read.innerHTML = `<b data-hx-date>2026</b> · <b data-hx-n>${cum[N - 1].toLocaleString('en-US')}</b> commits · ${read.dataset.days} build days<span class="hx-hint"><span class="dot"> · </span>drag the graph ↔</span>`; }, 1400); kick(); };
     read.dataset.days = (read.textContent.match(/(\d+) build days/) || [])[1] || '';
-    band.addEventListener('pointerdown', e => { scrub(e); });
+    const scrub = e => { touched = true; if (phase !== 'rest') return; const r = band.getBoundingClientRect(); scrubAtX(e.clientX - r.left, true); };
+    band.addEventListener('pointerdown', scrub);
     band.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || e.buttons || e.pressure) scrub(e); });
     band.addEventListener('pointerleave', unscrub); band.addEventListener('pointerup', e => { if (e.pointerType === 'touch') unscrub(); }); band.addEventListener('pointercancel', unscrub);
     if (!reduce) {
       hx.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = hx.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; kick(); });
       hx.addEventListener('pointerleave', () => { tx = ty = 0; kick(); });
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = clamp(e.gamma / 25, -1, 1); ty = clamp(((e.beta || 45) - 45) / 30, -1, 1); kick(); }, { passive: true });
-      // drag on a phone screen tilts the stack too
       band.addEventListener('touchmove', e => { const t = e.touches[0], r = band.getBoundingClientRect(); tx = clamp(((t.clientX - r.left) / r.width - .5) * 2, -1, 1); kick(); }, { passive: true });
       band.addEventListener('touchend', () => { tx = 0; kick(); }, { passive: true });
     }
-    new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; kick(); }).observe(hx);
-    document.addEventListener('visibilitychange', () => { visible = !document.hidden; kick(); });
-    let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const pw = W; geo(); if (phase === 'rest') bake(); if (pw) kick(); }, 120); }).observe(band);
-    // start after the first paint so the text (LCP) is never held back
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; last = 0; kick(); }).observe(hx);
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = 0; kick(); });
+    let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const pw = W; geo(); if (phase === 'rest') bake(); if (pw) kick(); }, 120); }); ro.observe(band); ro.observe(hx);
+    addEventListener('load', () => tailGeo());
     geo();
-    requestAnimationFrame(() => requestAnimationFrame(now => { t0 = now; phase = 'intro'; kick(); }));
+    if (reduce) { phones.classList.add('in'); phase = 'intro'; kick(); }
+    else requestAnimationFrame(() => requestAnimationFrame(now => { t0 = now; phase = 'intro'; kick(); }));
   })();
   // waveform scrub
   const plot = $('#wave-plot');
