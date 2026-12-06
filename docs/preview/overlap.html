@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>overlap check</title><style>body{margin:0;background:#222;color:#ddd;font:12px monospace;padding:10px}iframe{border:0;position:absolute;left:0;top:0;opacity:.02;pointer-events:none}#out{white-space:pre-wrap}</style></head><body><p id="st">running…</p><pre id="out"></pre>
+<script>
+const q=new URLSearchParams(location.search);
+const pages=(q.get('p')||'index.html').split(',');const widths=(q.get('w')||'360,390,430,768,1024,1280,1440,1920').split(',').map(Number);
+const out=document.getElementById('out'),st=document.getElementById('st');
+const log=s=>{out.textContent+=s+'\n'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function check(win,w){const d=win.document,R=[];const tw=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);let n;
+ const skip=el=>el.closest('script,style,svg,.hz,.sr,[aria-hidden="true"],noscript,template,.marq,canvas');
+ const vis=el=>{for(let e=el;e&&e!==d.documentElement;e=e.parentElement){const cs=win.getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<.05)return false}return true};
+ const visCache=new Map();
+ while(n=tw.nextNode()){if(!n.nodeValue.trim())continue;const el=n.parentElement;if(!el||skip(el))continue;let v=visCache.get(el);if(v===undefined){v=vis(el);visCache.set(el,v)}if(!v)continue;const rg=d.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects()){if(r.width<3||r.height<3)continue;R.push({x:r.left+win.scrollX,y:r.top+win.scrollY,w:r.width,h:r.height,el,t:n.nodeValue.trim().slice(0,40)})}}
+ R.sort((a,b)=>a.y-b.y);const hits=[];const seen=new Set();
+ for(let i=0;i<R.length;i++){const a=R[i];for(let j=i+1;j<R.length;j++){const b=R[j];if(b.y>a.y+a.h)break;if(a.el===b.el&&a.t===b.t)continue;const ix=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),iy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ix<=1||iy<=1)continue;const ar=ix*iy/Math.min(a.w*a.h,b.w*b.h);if(ar<.18)continue;const k=a.t+'|'+b.t;if(seen.has(k))continue;seen.add(k);hits.push(`  y=${Math.round(a.y)} x=${Math.round(a.x)} "${a.t}" <${a.el.tagName.toLowerCase()}.${(a.el.className+'').split(' ')[0]}>  ×  "${b.t}" <${b.el.tagName.toLowerCase()}.${(b.el.className+'').split(' ')[0]}> (${Math.round(ar*100)}%)`)}}
+ const clips=[];for(const el of d.body.querySelectorAll('*')){if(skip(el))continue;const cs=win.getComputedStyle(el);if(!/(hidden|clip)/.test(cs.overflowX+cs.overflow))continue;if(cs.textOverflow==='ellipsis')continue;if(!el.textContent.trim())continue;if(el.scrollWidth>el.clientWidth+3&&el.clientWidth>0&&!/(auto|scroll)/.test(cs.overflowX)){const r=el.getBoundingClientRect();clips.push(`  clip y=${Math.round(r.top+win.scrollY)} <${el.tagName.toLowerCase()}.${(el.className+'').split(' ')[0]}> "${el.textContent.trim().slice(0,40)}" ${el.scrollWidth}>${el.clientWidth}`)}}
+ const hov=d.documentElement.scrollWidth>win.innerWidth+1?` HSCROLL ${d.documentElement.scrollWidth}>${win.innerWidth}`:'';
+ return {hits,clips:clips.slice(0,12),hov};}
+(async()=>{for(const p of pages){for(const w of widths){const f=document.createElement('iframe');f.width=w;f.height=900;document.body.append(f);await new Promise(r=>{f.onload=r;f.src='../'+p});
+ // scroll through to trigger any lazy/reveal, then settle
+ const win=f.contentWindow;const H=win.document.documentElement.scrollHeight;for(let y=0;y<H;y+=700){win.scrollTo(0,y);await sleep(60)}win.scrollTo(0,0);await sleep(1800);
+ let res;try{res=check(win,w)}catch(e){res={hits:['ERR '+e],clips:[],hov:''}}
+ log(`== ${p} @${w}: ${res.hits.length} overlaps, ${res.clips.length} clips${res.hov}`);res.hits.slice(0,10).forEach(log);res.clips.forEach(log);f.remove();st.textContent=`${p} ${w}`}}st.textContent='DONE';})();
+</script></body></html>
