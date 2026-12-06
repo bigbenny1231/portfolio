@@ -329,8 +329,8 @@ ${[[40, 80, 7], [150, 70, 9], [100, 170, 14], [50, 270, 8], [160, 260, 10], [90,
 <div class="hz-layer hz-l1" style="--i:1" aria-hidden="true"><pre class="hz-code mono" data-code>${f.code}</pre></div>
 <div class="hz-layer hz-l2" style="--i:2" aria-hidden="true">${net}<span class="hz-chip mono" data-tag2>${esc(f.tags[2])}</span></div>
 <div class="hz-layer hz-l3" style="--i:3"><img data-shot src="${f.img}" alt="${esc(f.name)} on a phone" width="560" height="1212" decoding="async" fetchpriority="high"><span class="hz-glare" aria-hidden="true"></span></div>
-${L.map((_, i) => tag(i)).join('')}
-</div></div>
+</div>
+<div class="hz-rig hz-rig-tags" aria-hidden="true">${L.map((_, i) => tag(i)).join('')}</div></div>
 <a class="hz-cap" data-cap href="${f.href}"><span class="hz-live mono" aria-hidden="true"${/^live\b/i.test(f.status) ? '' : ' hidden'}>Live</span><b data-name>${esc(f.name)}</b><span class="mono" data-status>${esc(f.status)}</span><span class="hz-go" aria-hidden="true">${icon.arrow}</span></a>
 <div class="hz-picks" role="group" aria-label="Show another product">${items.map((it, i) => `<button type="button" class="hz-pick" data-i="${i}" aria-pressed="${i ? 'false' : 'true'}" style="--c:${it.brand}"><span class="sr">${esc(it.name)}</span><i aria-hidden="true"></i></button>`).join('')}</div>
 </div>

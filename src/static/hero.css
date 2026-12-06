@@ -99,3 +99,9 @@
   .hz-edge,.hz-node{animation:none}
 }
 .hz-live[hidden]{display:none}
+@media (min-width:1200px){.hz-rig{margin-left:-24%}.hz-tag>i{width:calc(var(--pw)*.5)}}
+/* labels live in a second, identical rig painted after the layers, so upper layers never cover them */
+.hz-view>.hz-rig{grid-area:1/1}
+.hz-rig-tags{pointer-events:none}
+.hz-cap b{white-space:nowrap}
+@media (max-width:599px){.hz-stage{margin-top:0}.hz-view{height:calc(var(--pw)*2.2)}}
