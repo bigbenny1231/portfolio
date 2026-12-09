@@ -274,7 +274,7 @@ function recogBlock(p) {
 <blockquote cite="${esc(r.href)}"><p>${esc(r.quote)}</p><footer>— <cite>${esc(r.attr)}</cite>, shared by <a href="${esc(r.sharedHref)}" target="_blank" rel="noopener">${esc(r.shared)}</a></footer></blockquote>
 <p class="fine">${esc(r.note)}</p></aside>`;
 }
-const legend = [['live', 'Live', 'Running on mainnet or in production'], ['test', 'Live on testnet', 'Real contracts on a public test network'], ['soon', 'Launching soon', 'Doors open Dec 11'], ['beta', 'Beta or pilot', 'In testing or being refined with staff and early users']];
+const legend = [['live', 'Live', 'Running on mainnet or in production'], ['test', 'Live on testnet', 'Real contracts on a public test network'], ['soon', 'Launching soon', 'Doors open Dec 21'], ['beta', 'Beta or pilot', 'In testing or being refined with staff and early users']];
 const H = (h, id, cls, inner) => `<${h} id="${id}" class="${cls}">${inner}</${h}>`;
 const TECH = ['TypeScript', 'React', 'Next.js', 'Supabase', 'Python', 'LiveKit', 'ElevenLabs', 'Claude', 'Solidity', 'Rust', 'Anchor', 'NEAR', 'three.js', 'Playwright'];
 const askPrompts = ['“Have you built a staff app?”', '“Have you built voice AI?”', '“What does testnet mean?”', '“I need an MVP in two weeks.”'];

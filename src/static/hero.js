@@ -7,7 +7,7 @@
   const $ = (s) => hz.querySelector(s);
   const shot = $('[data-shot]'), code = $('[data-code]'), chip = $('[data-tag2]'), cap = $('[data-cap]');
   const picks = [...hz.querySelectorAll('.hz-pick')];
-  // the caption's 'Live' badge only for products that are actually live (not e.g. 'Launching Dec 11')
+  // the caption's 'Live' badge only for products that are actually live (not e.g. 'Launching Dec 21')
   const liveTag = cap.querySelector('.hz-live'), setLive = (d) => { if (liveTag) liveTag.hidden = !/^live\b/i.test(d.status); };
   setLive(data[0]);
   let idx = 0, timers = [], inView = true, visible = true, running = false, glDraw = null;

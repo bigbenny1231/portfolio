@@ -91,11 +91,11 @@ const baseProjects = [
   {
     slug: 'oath-table', name: 'Oath Table', accent: '#f59e0b',
     tagline: 'A voice-led fantasy RPG in your browser, told aloud by an AI game master called the Herald.',
-    status: { label: 'Launching Dec 11 · 7 PM ET', tone: 'soon' },
+    status: { label: 'Launching Dec 21 · 7 PM ET', tone: 'soon' },
     cats: ['ai', 'games'],
     live: 'https://oathtable.vercel.app', liveLabel: 'oathtable.vercel.app',
     x: 'Oath_Table', repo: null, repoNote: 'Private repo: 999 commits from Oct 25 to Nov 29, 2026.',
-    when: 'Launching Fri, Dec 11, 2026 at 7 PM ET',
+    when: 'Launching Mon, Dec 21, 2026 at 7 PM ET',
     problem: 'Tabletop RPGs are magic, and they need a game master, a schedule and a group. Oath Table brings the table to anyone with a browser and a voice.',
     approach: 'Let an AI tell the story while the game keeps the rules: the Herald narrates live in a voice room, and the server rolls every die from a committed seed, so every outcome is fair and checkable.',
     built: [
@@ -116,10 +116,10 @@ const baseProjects = [
       ['The Herald', ['Python LiveKit agent', 'ElevenLabs voice, SFX and ambience']],
       ['Game server', ['Committed-seed dice, /verify', 'Supabase Postgres']],
     ],
-    next: 'Doors open Friday, Dec 11 at 7 PM ET. The Tale Workshop and live map roll out in stages behind feature flags.',
+    next: 'Doors open Monday, Dec 21 at 7 PM ET. The Tale Workshop and live map roll out in stages behind feature flags.',
     stack: ['Next.js 16', 'React 19', 'Tailwind 4', 'LiveKit voice', 'Python agent', 'ElevenLabs', 'three.js', 'Supabase Postgres', 'Vitest + Playwright'],
-    facts: [['Launch', 'Dec 11, 2026, 7 PM ET'], ['Players', 'You + up to 3 friends'], ['Pace', '999 commits in 5 weeks'], ['X', '@Oath_Table']],
-    shot: 'oathtable', ctaLabel: 'Visit Oath Table', cardCta: 'Launching Dec 11',
+    facts: [['Launch', 'Dec 21, 2026, 7 PM ET'], ['Players', 'You + up to 3 friends'], ['Pace', '999 commits in 5 weeks'], ['X', '@Oath_Table']],
+    shot: 'oathtable', ctaLabel: 'Visit Oath Table', cardCta: 'Launching Dec 21',
     extraLinks: [['Save a seat for launch', 'https://oathtable-waitlist.vercel.app']],
   },
   {
@@ -280,7 +280,7 @@ export const milestones = [
   ['2026-11-20', 'Driven Grow', 'Hardware inventory pilot begins'],
   ['2026-11-22', 'Onair', 'Front-end baseline committed'],
   ['2026-11-30', 'Onair', 'Seven Anchor programs deployed to Solana devnet'],
-  ['2026-12-11', 'Oath Table', 'Launch night, 7 PM ET'],
+  ['2026-12-21', 'Oath Table', 'Launch night, 7 PM ET'],
 ];
 
 export const sntryEngine = {
@@ -322,7 +322,7 @@ const extras = {
     outcome: ['Live on Solana devnet at bigbenny1231.github.io/onair', 'Seven Anchor programs deployed to devnet', 'Indexer, relay, proof worker, house runner and AI agents running behind the app', 'Devnet stack built in 13 days, Nov 22 – Dec 4, 2026'],
   },
   'oath-table': {
-    card: 'A talk-to-play fantasy adventure with an AI game master. Doors open Dec 11; try one turn today.',
+    card: 'A talk-to-play fantasy adventure with an AI game master. Doors open Dec 21; try one turn today.',
     what: 'A browser game where you and up to three friends play a fantasy adventure by talking, while an AI game master tells the story aloud.',
     who: 'Anyone who loves tabletop RPGs, with friends or with AI companions, on any night of the week.',
     role: 'End-to-end ownership: game design, web app, voice agent, sound design and launch.',
@@ -331,7 +331,7 @@ const extras = {
       ['Staged rollouts with feature flags', 'The Tale Workshop and live map each switch between off, allow-list and on, so new features reach testers first and launch polished.'],
       ['Zero-friction tables', 'One-link invites with no account needed, plus AI companions so a table is always ready.'],
     ],
-    outcome: ['Launching Fri, Dec 11, 2026 at 7 PM ET, free while in development', 'Waitlist and a one-turn demo live now at oathtable.vercel.app', '999 commits in 5 weeks (Oct 25 – Nov 29, 2026)', '275 test files across Vitest, Storybook and Playwright'],
+    outcome: ['Launching Mon, Dec 21, 2026 at 7 PM ET, free while in development', 'Waitlist and a one-turn demo live now at oathtable.vercel.app', '999 commits in 5 weeks (Oct 25 – Nov 29, 2026)', '275 test files across Vitest, Storybook and Playwright'],
   },
   heirloom: {
     card: 'A post-quantum inheritance vault that pays your heirs automatically. No seed phrase is ever handed over.',
