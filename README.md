@@ -37,3 +37,7 @@ node src/build.mjs && node src/og.mjs
 ```
 
 `/work/apex-fun/` redirects to the Sntry.Fun case study (`/work/sntry/#engine`).
+
+## Agents
+How the hive and its reviewers (Claude, the local model, Codex, Grok Build Bugbot) work on this repo, and where
+their rules come from: [`.hive/README.md`](.hive/README.md).
