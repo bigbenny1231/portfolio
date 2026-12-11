@@ -11,7 +11,7 @@ Review against the hive standards below and the repo's own CLAUDE.md. Flag as hi
 - Installs that run scripts, downloads piped into a shell, mainnet or production commands.
 - A number, result or API that the change asserts but nothing in the repo backs up.
 - A user-facing change that would break at phone or desktop sizes.
-Comment only. Approving, merging and pushing fixes are the owner's.
+Comment only. Reviewers never approve, merge or push fixes; merging follows the repo's `merge:` setting.
 
 ### Hive standards (every agent: Claude, the local model, Codex, Grok)
 
@@ -26,8 +26,8 @@ words) and the project's state follow this section. Where the repo's CLAUDE.md o
 - Read the repo's CLAUDE.md / AGENTS.md and follow its conventions (names, layout, test commands, words it bans).
 
 #### Git and GitHub
-- Commit on your own branch with clear messages. Never push to main, force-push, delete branches, merge or approve:
-  merging is the owner's. The hive pushes your branch and opens the pull request.
+- Commit on your own branch with clear messages. Never push to main, force-push, delete branches, merge or approve.
+  The hive pushes your branch, opens the pull request, and merges it only as the repo's `merge:` setting allows.
 - Leave the repo's rules alone: CLAUDE.md, AGENTS.md, .claude/, .agents/, .pi/, .codex/, .cursor/, .mcp.json, CODEOWNERS,
   .github/workflows/ and .hive/ settings are the owner's to change.
 - Plans: never edit PLAN.md directly. Use the plan-change skill to change a plan and write the step's handoff with
@@ -58,4 +58,4 @@ words) and the project's state follow this section. Where the repo's CLAUDE.md o
 The hive's skills are listed for you by name and description; load the matching one before that kind of work
 (scope, plan-new, plan-change, plan-handoff, plan-status, pr-ready, small-check, issue-from-idea, new-project).
 
-<!-- hive-standards: kit 0.4.2 standards d1d04967215c -->
+<!-- hive-standards: kit 0.4.3 standards 29b7638044ab -->
