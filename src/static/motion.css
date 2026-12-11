@@ -181,3 +181,58 @@
 @keyframes mRsPh{0%{transform:translate3d(20%,0,0)}40%,64%{transform:none}100%{transform:translate3d(-20%,0,0)}}
 @keyframes mGlow{to{transform:translate3d(-6%,26%,0) scale(1.16);opacity:.5}}
 @keyframes mMerge{from{transform:translate3d(-14%,16%,0) scale(.8);opacity:.25}to{transform:translate3d(12%,-12%,0) scale(1.12);opacity:1}}
+
+/* ============ v14 polish layer (home): type rhythm, depth, hover and scroll motion ============
+   Additive only. No content, order or size changes that could overflow; motion is gated on no-preference. */
+
+/* type rhythm: balanced headings, tidy paragraph rags, steadier numerals */
+.h2,.reel-h,.think-h,.page-t,.mani-p,.path-t,.sentence{text-wrap:balance}
+.lede,.mani-p2,.plan-sub,.reel-sub,.path-d,.g-body p{text-wrap:pretty}
+.stats dd,.ring-c b,.wave-read{font-variant-numeric:tabular-nums}
+
+/* chapter markers: quieter mono label, brighter chapter word */
+.ch{letter-spacing:.06em}
+.ch-l{letter-spacing:.01em}
+.ch-w{text-shadow:0 0 18px rgba(154,165,255,.45)}
+
+/* section dividers: a hairline that fades out at the edges instead of a flat full-width rule */
+.mani,.reel,.think,.logsec,.plan,.spec,.try,.walk{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--line3) 18%,var(--line3) 82%,transparent) 1}
+
+/* surfaces: a faint top light and softer depth on panels */
+.graph{background:linear-gradient(180deg,rgba(154,165,255,.05),transparent 120px),var(--bg2);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 40px 80px -40px rgba(0,0,0,.7)}
+.stats div{transition:border-color .25s var(--ease)}
+.stats div:hover{border-top-color:var(--blue-hi)}
+.mani-facts div{transition:border-color .25s var(--ease)}
+.mani-facts div:hover{border-top-color:var(--line3)}
+
+/* buttons and links: a small lift, a clearer focus ring */
+.btn{transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}}
+.link-arrow{transition:border-color .18s var(--ease),color .18s var(--ease)}
+.link-arrow:hover{color:var(--blue-hi)}
+:focus-visible{outline-color:var(--blue-hi)}
+
+/* year-ring legend and sentence tokens: clearer hover */
+.ring-legend a{transition:border-color .18s var(--ease),background .18s var(--ease),transform .18s var(--ease)}
+.ring-legend a:hover{border-color:var(--blue-hi);background:rgba(154,165,255,.08)}
+@media (hover:hover){.ring-legend a:hover{transform:translateY(-1px)}}
+.tok{transition:background .18s var(--ease),color .18s var(--ease)}
+.tok:hover{color:#fff;background:rgba(58,75,255,.18)}
+.tray button{transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
+
+/* merge field: contact paths get an accent bar that grows in on hover */
+.path{position:relative}
+.path::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--blue-hi),var(--mint));transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--ease)}
+.path:hover::before,.path:focus-visible::before{transform:scaleX(1)}
+.path-t{transition:letter-spacing .3s var(--ease)}
+
+/* footer wordmark: dimmer so the merge field stays the last loud moment */
+.foot-big{color:var(--t2)}
+
+/* scroll-in rhythm for section headings and panels (native, no JS) */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.reel-h,.think-h,.h2,.mani-h,.paths .path{animation:pRise linear both;animation-timeline:view();animation-range:entry 0% entry 38%}
+.stats div{animation:pRise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}}
+@keyframes pRise{from{opacity:.4;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){.btn:hover,.ring-legend a:hover{transform:none}.path::before{transition:none}}
