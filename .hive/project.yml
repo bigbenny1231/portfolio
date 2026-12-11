@@ -1,0 +1,20 @@
+# .hive/project.yml: this repo's hive stage. Read from main only; a change is your approved PR.
+# Who merges a hive pull request once Bugbot, the checks and the hive's review pass: auto | small | ask.
+project: portfolio
+stage: live                # you set live (Dec 8, 7:37 PM); counts once the go-live boxes are ticked
+pro: true
+kit: 0.1.0
+frozen_until: null
+coordinator: on            # first project, week 1
+merge: ask                # live: the hive asks you in #hive; reply merge in that thread
+install: npm install --no-save --no-package-lock --ignore-scripts shiki   # no package.json; build.mjs needs shiki
+test: for f in src/*.mjs; do node --check "$f" || exit 1; done && node src/build.mjs > /dev/null
+# test: checked Dec 10 against the repo: static site, no package.json; build.mjs runs with shiki installed
+golive:                    # every box true before stage: live counts (the go-live checklist pull request)
+  acceptance_checks: false
+  prod_smoke_tests: false
+  error_watch: false
+  nightly_sweep: false
+  rollback_tested: false
+  secrets_in_place: false
+  watchdog_covers: false
