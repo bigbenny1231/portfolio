@@ -244,7 +244,7 @@ function head({ title, desc, rel, url, og, accent = '#3a4bff', extraHead = '', a
 <meta property="og:url" content="${url}"><meta property="og:image" content="${site.baseUrl}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${site.baseUrl}/og/${og}.png">
 <link rel="icon" href="${rel}assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${rel}assets/apple-touch-icon.png">
-<link rel="preload" href="${rel}assets/fonts/bricolage-sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${rel}assets/fonts/instrumentserif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${rel}assets/fonts/jbmono-sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${rel}assets/style.css?v=${V}">
 <style>:root{--acc:${accent}}</style>${extraHead}
@@ -872,10 +872,10 @@ ${ch(n, 'principles', 'How I think')}<h2 id="th-h" class="think-h">Four rules be
 fs.rmSync(path.join(ROOT, 'work', 'apex-fun'), { recursive: true, force: true });
 fs.mkdirSync(path.join(ROOT, 'assets', 'fonts'), { recursive: true });
 const minCss = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}').trim();
-fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8') + '\n' + fs.readFileSync('src/static/hero.css', 'utf8') + '\n' + fs.readFileSync('src/static/motion.css', 'utf8')));
+fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8') + '\n' + fs.readFileSync('src/static/hero.css', 'utf8') + '\n' + fs.readFileSync('src/static/motion.css', 'utf8') + '\n' + fs.readFileSync('src/static/restyle.css', 'utf8')));
 fs.writeFileSync(path.join(ROOT, 'assets', 'app.js'), ['app.js', 'hero.js', 'motion.js'].map(f => fs.readFileSync(`src/static/${f}`, 'utf8')).join('\n;\n'));
 for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'fonts'))) fs.rmSync(path.join(ROOT, 'assets', 'fonts', f));
-for (const f of ['bricolage-sub.woff2', 'jbmono-sub.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
+for (const f of ['instrumentserif-normal-400.woff2', 'instrumentserif-italic-400.woff2', 'inter-normal-400.woff2', 'jbmono-sub.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
 fs.mkdirSync(path.join(ROOT, 'assets', 'walk'), { recursive: true });
 for (const f of fs.readdirSync('src/static/walk')) fs.copyFileSync(`src/static/walk/${f}`, path.join(ROOT, 'assets', 'walk', f));

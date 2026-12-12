@@ -1,4 +1,22 @@
-# Design direction — v10 "Main Branch"
+# Design direction — v14 "Printed Spec" (restyle)
+
+**Why the change.** v13 was a near-black dark system with gradient type and glow. Every page looked the same
+dark and the same condensed sans, so nothing said "this person has taste". v14 reads like a printed spec sheet
+from a product studio: warm paper, a serif that carries the headlines, hairline ink rules, and one signal colour.
+It is meant to be noticed on the first screen.
+
+**What changed (CSS tokens and rules in `src/static/restyle.css`, fonts in `src/static/fonts.css`):**
+- Type pairing: Instrument Serif (display, italic accents on the key word) + Inter (text) + JetBrains Mono (labels).
+  Bricolage is retired. New web fonts: 91 KB total (serif 21 KB + italic 22 KB, Inter 48 KB), under the 100 KB budget.
+- Palette: paper `#EEEAE2`, ink `#121014`, graphite `#5C564D`, Merge Blue `#2B3BFF`, footer on ink `#121014`.
+  Mint becomes a deep green (`#1D7A52`) so it reads on paper.
+- Blocks: square corners, 1px ink rules, hairline offers and stats. Buttons are square and move with an offset
+  shadow on hover (ink or blue). The blue field (merge) and the ink footer carry paper type.
+- Motion: hover lifts on offers, arrow and underline sweeps on links. All motion sits behind
+  `prefers-reduced-motion: no-preference`.
+
+**Kept:** all words, facts, numbers, links, the contact flow and the existing scroll and hero scripts.
+The markup in `src/build.mjs` is unchanged except the font preload and the font copy list.
 
 ## Concept
 A product builder's portfolio told the way his work actually happens: as a commit history.
