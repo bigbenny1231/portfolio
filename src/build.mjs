@@ -78,10 +78,10 @@ const monthBars = monthNames.map((name, i) => {
 }).join('');
 // v13 colour discipline: each product's brand colour (p.brand) appears only inside its product showcase (home reel, case-study stage + walkthrough).
 // Everywhere else products use one harmonized data ramp derived from Merge Blue (cyan-blue -> violet), ordered by first 2026 commit.
-const RAMP = { sntry: '#7cc7ff', 'driven-grow': '#7fb2ff', 'oath-table': '#8b9dff', lastword: '#9d8fff', civicard: '#b088ff', onair: '#c583f5', heirloom: '#d684e6' };
-for (const p of projects) { p.brand = p.brand || p.accent; p.accent = RAMP[p.slug] || '#9aa5ff'; }
+const RAMP = { sntry: '#1F5FA0', 'driven-grow': '#2D54B8', 'oath-table': '#4A45C2', lastword: '#6640B8', civicard: '#8233A8', onair: '#9C2D8E', heirloom: '#B02A6E' };
+for (const p of projects) { p.brand = p.brand || p.accent; p.accent = RAMP[p.slug] || '#4A45C2'; }
 const slugMeta = Object.fromEntries(projects.map(p => [p.slug, { name: p.name, accent: p.accent, href: `work/${p.slug}/` }]));
-slugMeta.other = { name: 'Other work', accent: '#5d6478', href: null };
+slugMeta.other = { name: 'Other work', accent: '#8A8270', href: null };
 const barItems = [...projects.map(p => p.slug), 'other']
   .map(slug => ({ slug, n: perSlug[slug] || 0, last: lastIso[slug], ...slugMeta[slug] }))
   .sort((a, b) => b.n - a.n);
@@ -208,7 +208,7 @@ function ringSvg() {
     if (!rec) { key = 'fut'; len = 1.5; } else if (!rec.t) { key = 'zero'; len = 3; } else { key = SLUGS[rec.top]; len = 7 + Math.sqrt(rec.t / maxT) * L; }
     paths[key] = (paths[key] || '') + `M${(r0 * c).toFixed(1)} ${(r0 * s).toFixed(1)}L${((r0 + len) * c).toFixed(1)} ${((r0 + len) * s).toFixed(1)}`;
   }
-  const col = k => k === 'fut' ? 'rgba(190,200,255,.10)' : k === 'zero' ? 'rgba(190,200,255,.2)' : slugMeta[k].accent;
+  const col = k => k === 'fut' ? 'rgba(22,20,15,.10)' : k === 'zero' ? 'rgba(22,20,15,.22)' : slugMeta[k].accent;
   const order = ['fut', 'zero', ...SLUGS.filter(s => paths[s]).sort((a, b) => (perSlug[a] || 0) - (perSlug[b] || 0))];
   const labels = monthNames.map((m, i) => { const ang = ((new Date(Date.UTC(2026, i, 15)) - new Date(Date.UTC(2026, 0, 1))) / 864e5 / N) * 2 * Math.PI - Math.PI / 2; return `<text x="${(194 * Math.cos(ang)).toFixed(1)}" y="${(194 * Math.sin(ang) + 3).toFixed(1)}">${m}</text>`; }).join('');
   return `<svg class="ring-svg" viewBox="-208 -208 416 416" aria-hidden="true" focusable="false"><g class="ring-spokes"><circle r="205" fill="none" stroke="none"/>${order.filter(k => paths[k]).map(k => `<path d="${paths[k]}" stroke="${col(k)}"/>`).join('')}</g><circle class="ring-guide" r="${r0 - 6}"/><g class="ring-months">${labels}</g><path id="ring-hl" class="ring-hl" d=""/></svg>`;
@@ -235,17 +235,18 @@ const navHtml = (rel, active) => {
 <a class="btn btn-sm btn-primary nav-cta" href="${rel}contact/"${active === 'contact' ? ' aria-current="page"' : ''}>Start a project</a>
 <details class="menu"><summary aria-label="Menu"><span class="burger" aria-hidden="true"><i></i><i></i></span></summary><nav class="menu-sheet" aria-label="Menu"><a href="${rel || './'}"${active === 'home' ? ' aria-current="page"' : ''}>Home</a>${links}<a class="btn btn-primary" href="${rel}contact/">Start a project ${icon.right}</a></nav></details>`;
 };
-function head({ title, desc, rel, url, og, accent = '#3a4bff', extraHead = '', active = '', theme = 'paper' }) {
+function head({ title, desc, rel, url, og, accent = '#D23A16', extraHead = '', active = '', theme = 'paper' }) {
   return `<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><script>document.documentElement.className="js"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}"><meta name="theme-color" content="#0a0b10"><meta name="color-scheme" content="dark">
+<link rel="canonical" href="${url}"><meta name="theme-color" content="#F3EFE6"><meta name="color-scheme" content="light">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${site.baseUrl}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${site.baseUrl}/og/${og}.png">
 <link rel="icon" href="${rel}assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${rel}assets/apple-touch-icon.png">
 <link rel="preload" href="${rel}assets/fonts/bricolage-sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${rel}assets/fonts/jbmono-sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${rel}assets/fonts/instrumentserif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${rel}assets/style.css?v=${V}">
 <style>:root{--acc:${accent}}</style>${extraHead}
 </head><body class="t-${theme}"${site.elevenAgentId ? ` data-agent="${site.elevenAgentId}"` : ''}><a class="skip" href="#main">Skip to content</a><div class="grain" aria-hidden="true"></div><div class="progress" aria-hidden="true"><i></i></div>
@@ -875,12 +876,12 @@ const minCss = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').re
 fs.writeFileSync(path.join(ROOT, 'assets', 'style.css'), minCss(fs.readFileSync('src/static/fonts.css', 'utf8') + '\n' + fs.readFileSync('src/static/style.css', 'utf8') + '\n' + fs.readFileSync('src/static/hero.css', 'utf8') + '\n' + fs.readFileSync('src/static/motion.css', 'utf8')));
 fs.writeFileSync(path.join(ROOT, 'assets', 'app.js'), ['app.js', 'hero.js', 'motion.js'].map(f => fs.readFileSync(`src/static/${f}`, 'utf8')).join('\n;\n'));
 for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'fonts'))) fs.rmSync(path.join(ROOT, 'assets', 'fonts', f));
-for (const f of ['bricolage-sub.woff2', 'jbmono-sub.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
+for (const f of ['bricolage-sub.woff2', 'jbmono-sub.woff2', 'instrumentserif-normal-400.woff2', 'instrumentserif-italic-400.woff2']) fs.copyFileSync(`src/static/fonts/${f}`, path.join(ROOT, 'assets', 'fonts', f));
 for (const f of fs.readdirSync('src/static').filter(f => /^photo\./.test(f))) fs.copyFileSync(`src/static/${f}`, path.join(ROOT, 'assets', f));
 fs.mkdirSync(path.join(ROOT, 'assets', 'walk'), { recursive: true });
 for (const f of fs.readdirSync('src/static/walk')) fs.copyFileSync(`src/static/walk/${f}`, path.join(ROOT, 'assets', 'walk', f));
 for (const f of fs.readdirSync('src/static/img320').filter(f => f.endsWith('.webp'))) fs.copyFileSync(`src/static/img320/${f}`, path.join(ROOT, 'assets', 'img', f));
-fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0b10"/><circle cx="14" cy="32" r="5" fill="#3a4bff"/><text x="38" y="41" font-family="monospace" font-weight="700" font-size="22" text-anchor="middle" fill="#eeeae2">AG</text></svg>`);
+fs.writeFileSync(path.join(ROOT, 'assets', 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#F3EFE6"/><circle cx="14" cy="32" r="5" fill="#D23A16"/><text x="38" y="41" font-family="monospace" font-weight="700" font-size="22" text-anchor="middle" fill="#16140F">AG</text></svg>`);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index());
 for (const sp of subPages()) { const d = path.join(ROOT, sp.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), subPage(sp)); }
 projects.forEach((p, i) => { const d = path.join(ROOT, 'work', p.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), caseStudy(p, i)); });
