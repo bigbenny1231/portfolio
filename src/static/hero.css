@@ -10,9 +10,9 @@
 .hz.gl-on .hz-sky{opacity:.18}
 .hz-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "body";min-height:calc(100svh - var(--nav));padding-top:clamp(18px,3vh,40px);padding-bottom:clamp(28px,5vh,56px);align-content:start}
 .hz-head{grid-area:head}.hz-stage{grid-area:stage}.hz-body{grid-area:body}
-.hz-eye{display:flex;flex-wrap:wrap;gap:.2em .55em;font-size:clamp(.72rem,1.6vw,.84rem);letter-spacing:.14em;text-transform:uppercase;color:var(--blue-hi);margin:0 0 clamp(10px,1.6vh,18px)}
-.hz-eye i{font-style:normal;color:var(--t3)}
-.hz-title{font-size:clamp(3.1rem,13.5vw,9.6rem);line-height:.86;font-weight:800;font-stretch:78%;letter-spacing:-.045em;margin:0;text-wrap:balance}
+.hz-eye{display:flex;flex-wrap:wrap;gap:.2em .55em;font-size:clamp(.72rem,1.6vw,.84rem);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin:0 0 clamp(10px,1.6vh,18px);font-family:var(--mono)}
+
+.hz-title{font-family:var(--serif);font-size:clamp(3.4rem,12.5vw,10rem);line-height:.92;font-weight:400;font-stretch:100%;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .hz-ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
 .hz-ln>span{display:inline-block;animation:hzRise 1s cubic-bezier(.22,1,.36,1) both}
 .hz-ln+.hz-ln>span{animation-delay:.12s}
