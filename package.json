@@ -1,8 +1,0 @@
-{
-  "name": "bigbenny1231/portfolio",
-  "version": "1.0.0",
-  "type": "module",
-  "dependencies": {
-    "shiki": "^1.20.0"
-  }
-}

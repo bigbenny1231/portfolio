@@ -2,11 +2,11 @@
 @property --ex{syntax:'<number>';inherits:true;initial-value:1}
 @property --tx{syntax:'<number>';inherits:true;initial-value:0}
 @property --ty{syntax:'<number>';inherits:true;initial-value:0}
-@property --acc{syntax:'<color>';inherits:true;initial-value:#3a4bff}
-.hz{position:relative;isolation:isolate;overflow:hidden;color:var(--t1);background:radial-gradient(60% 55% at 76% 60%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(50% 40% at 4% 0%,rgba(154,165,255,.08),transparent 70%),var(--bg);transition:--acc 1.2s ease}
+@property --acc{syntax:'<color>';inherits:true;initial-value:#D23A16}
+.hz{position:relative;isolation:isolate;overflow:hidden;color:var(--t1);background:radial-gradient(60% 55% at 76% 60%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(50% 40% at 4% 0%,rgba(176,48,15,.08),transparent 70%),var(--bg);transition:--acc 1.2s ease}
 .hz-gl{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
 .hz.gl-on .hz-gl{opacity:1}
-.hz-sky{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(154,165,255,.22) 1px,transparent 1.6px) 0 0/28px 28px;-webkit-mask-image:radial-gradient(70% 60% at 72% 62%,#000,transparent 75%);mask-image:radial-gradient(70% 60% at 72% 62%,#000,transparent 75%);opacity:.45}
+.hz-sky{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(176,48,15,.22) 1px,transparent 1.6px) 0 0/28px 28px;-webkit-mask-image:radial-gradient(70% 60% at 72% 62%,#000,transparent 75%);mask-image:radial-gradient(70% 60% at 72% 62%,#000,transparent 75%);opacity:.45}
 .hz.gl-on .hz-sky{opacity:.18}
 .hz-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "body";min-height:calc(100svh - var(--nav));padding-top:clamp(18px,3vh,40px);padding-bottom:clamp(28px,5vh,56px);align-content:start}
 .hz-head{grid-area:head}.hz-stage{grid-area:stage}.hz-body{grid-area:body}
@@ -33,7 +33,7 @@
 .hz-rig{position:relative;width:var(--pw);aspect-ratio:200/433;transform-style:preserve-3d;
   transform:translateY(calc(var(--ex)*8%)) rotateX(calc(8deg + var(--ex)*48deg + var(--ty)*7deg)) rotateY(calc(-12deg + var(--ex)*10deg + var(--tx)*14deg)) rotateZ(calc(var(--ex)*-30deg));will-change:transform}
 .hz-layer{position:absolute;inset:0;border-radius:calc(var(--pw)*.13);transform:translateZ(calc(var(--i)*1.2px + (var(--i) - 1.5)*var(--gap)*var(--ex)));backface-visibility:hidden;will-change:transform}
-.hz-l0{color:color-mix(in srgb,var(--blue-hi) 70%,var(--acc));background:rgba(58,75,255,.07);box-shadow:inset 0 0 0 1px rgba(154,165,255,.28)}
+.hz-l0{color:color-mix(in srgb,var(--blue-hi) 70%,var(--acc));background:rgba(210,58,22,.07);box-shadow:inset 0 0 0 1px rgba(176,48,15,.28)}
 .hz-bp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hz-draw>*{stroke-dasharray:1;stroke-dashoffset:0}
 .hz-stage.drawing .hz-draw>*{animation:hzDraw 1.6s cubic-bezier(.65,0,.35,1) both}
